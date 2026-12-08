@@ -10,3 +10,24 @@ h1,h2,h3,p{margin:0}h1,h2,.stats strong{font-family:var(--display);font-weight:8
 @media(max-width:760px){header .bar{min-height:60px}.mark img{width:32px;height:32px}.mark span{font-size:.84rem}nav{gap:15px;font-size:.81rem}.hero-inner{min-height:440px}.portrait{left:40%;opacity:.78}.intro{padding:44px 0}.lead{max-width:52%;font-size:1rem}.films{gap:18px;grid-template-columns:1fr 1fr}.film:first-child{grid-column:1/-1}.partners{gap:30px;grid-template-columns:1fr}.stats{gap:15px}}
 @media(max-width:520px){.wrap,.bar,.hero-inner{width:90%}header .mark span{display:none}.hero-inner{display:block;padding-top:205px}.portrait{inset:0 -5.6% auto;height:295px;opacity:1;mask-image:linear-gradient(180deg,black 54%,transparent)}.portrait img{object-position:50% 35%}.intro{padding:0 0 35px}.intro .kicker{font-size:.66rem;margin-bottom:12px}.lead{max-width:100%;margin:19px 0;font-size:1rem}h1{font-size:clamp(63px,16.2vw,84px)}.actions{gap:18px;font-size:.87rem}.channels .bar{gap:16px}.channels .bar>span{font-size:.62rem}.films,.stats{grid-template-columns:1fr}.film{margin-bottom:10px}.stats>div{display:grid;grid-template-columns:1fr 1.2fr;column-gap:16px;align-items:end}.stats strong{grid-row:span 2}.stats h3{margin:0}.stats p{align-self:start}.audience{padding:48px 0}.booking{padding:24px}footer .bar{font-size:.9rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+
+.stage-frame {
+  position: relative;
+  isolation: isolate;
+}
+.stage-frame::before,
+.stage-frame::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: clamp(8px, 4vw, 96px);
+  pointer-events: none;
+  z-index: 2;
+  background: #073335 url(media/green-stage-panel.webp) right center / auto 100% no-repeat;
+  mask-image: linear-gradient(to right, transparent, #000 34%);
+}
+.stage-frame::before { left: 0; transform: scaleX(-1); }
+.stage-frame::after { right: 0; }
+@media (max-width: 520px) {
+  .stage-frame::before, .stage-frame::after { width: 8px; opacity: .85; }
+}
