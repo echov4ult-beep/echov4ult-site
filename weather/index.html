@@ -128,7 +128,12 @@ small,footer,.muted,#archive p,.sky p,.sky .row span:first-child,.level span{col
 
 <link rel="icon" href="/assets/v-shield-64.png"><style>
 #weatherFX,#demoFX{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#weatherFX{z-index:-1}
+#weatherFX{position:fixed;z-index:2;pointer-events:none;user-select:none}
+#alerts,#storm,#radar,#outdoors iframe,#plot,header,footer,main section button,main input{position:relative;z-index:3}
+#alerts:not(.warn){background:var(--card)}
+#tryPage{display:block;margin-top:15px;background:var(--accent);color:var(--on);font-weight:650}
+#stopPage{position:fixed;z-index:5;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:96vw;background:var(--ink);color:var(--bg);box-shadow:0 4px 22px #0006;font-weight:600;white-space:nowrap}
+@media print{#weatherFX,#stopPage{display:none}}
 #land{transition:filter 1.6s}
 #hero[data-clouds="dense"] #land{filter:saturate(.59) brightness(.78)}
 #hero[data-clouds="storm"] #land{filter:saturate(.45) brightness(.53)}
@@ -150,13 +155,13 @@ html[data-still] #land{transition:none}
 #demoClose{font-size:20px;padding:4px 11px}
 @media(prefers-reduced-motion:reduce){#land{transition:none}}
 </style>
-</head><body><main>
+</head><body><canvas id="weatherFX" aria-hidden="true"></canvas><main>
 <header><h1>Echo<span>Weather</span></h1><div class="row"><span id="clock"></span><button id="openLooks" aria-haspopup="dialog" aria-controls="looks"><i aria-hidden="true"></i>Theme</button><button id="refresh">↻ Refresh</button></div></header><dialog id="looks" aria-labelledby="looksTitle"><div class="row"><h2 id="looksTitle">Choose a theme</h2><button id="closeLooks" aria-label="Close theme picker">×</button></div><p>Automatic switches between Bluegrass and Echo Classic at sunrise and sunset in Erlanger.</p><div id="choices"></div><div class="effects"><label><input id="animateSky" type="checkbox">Animate weather</label><button id="demoOpen" aria-haspopup="dialog">Preview effects</button></div>
-<small id="saveNote">Your choice is saved in this browser.</small></dialog><dialog id="demo" aria-labelledby="demoTitle"><div class="row"><h2 id="demoTitle">Weather preview</h2><button id="demoClose" aria-label="Close preview">×</button></div><div id="sample" aria-hidden="true"><div id="sampleLand"></div><canvas id="demoFX"></canvas></div><div id="samples"></div><small id="demoInfo"></small></dialog>
+<small id="saveNote">Your choice is saved in this browser.</small></dialog><dialog id="demo" aria-labelledby="demoTitle"><div class="row"><h2 id="demoTitle">Weather preview</h2><button id="demoClose" aria-label="Close preview">×</button></div><div id="sample" aria-hidden="true"><div id="sampleLand"></div><canvas id="demoFX"></canvas></div><div id="samples"></div><button id="tryPage">Preview on page · 30 seconds</button><small id="demoInfo"></small></dialog>
 
 
 <aside id="alerts" aria-live="polite">Checking local alerts…</aside>
-<div id="storm" hidden><h2>Storm mode · Active NWS warning</h2><p id="stormReason"></p></div><div id="stormSlot"></div><section id="hero"><div id="land" aria-hidden="true"></div><canvas id="weatherFX" aria-hidden="true"></canvas><div class="label">Erlanger, KY · 41018</div><div id="temperature">—</div><div id="condition">Getting conditions…</div><p id="feel"></p><small id="source">Cincinnati / Northern Kentucky International Airport · KCVG</small></section>
+<div id="storm" hidden><h2>Storm mode · Active NWS warning</h2><p id="stormReason"></p></div><div id="stormSlot"></div><section id="hero"><div id="land" aria-hidden="true"></div><div class="label">Erlanger, KY · 41018</div><div id="temperature">—</div><div id="condition">Getting conditions…</div><p id="feel"></p><small id="source">Cincinnati / Northern Kentucky International Airport · KCVG</small></section>
 <div class="stats" id="stats"></div>
 <section id="brief"><div class="row"><h2>Daily briefing</h2><a href="#outdoors">Outdoor conditions ↓</a></div><div id="summaryText">Loading the local outlook…</div></section>
 <section><div class="row"><h2>Hourly forecast</h2><small>24 hours · Precipitation chance</small></div><div id="hours" class="scroll">Loading forecast…</div></section>
@@ -189,7 +194,7 @@ html[data-still] #land{transition:none}
 <section><h2>Moon phases</h2><div id="moon">Loading…</div><div id="phases"></div></section>
 </div>
 <footer><a href="/">← EchoV4ult</a><span>Eastern time · Alerts every minute · Weather every 5 min · History every 15 min</span><a href="https://forecast.weather.gov/MapClick.php?lat=39.0167&amp;lon=-84.6008">National Weather Service ↗</a></footer>
-</main><script>
+</main><button id="stopPage" hidden></button><script>
 const el=id=>document.getElementById(id), zone='America/New_York', fmt=(date,opts)=>new Date(date).toLocaleString('en-US',{timeZone:zone,...opts}), time=d=>fmt(d,{hour:'numeric',minute:'2-digit'}), date=d=>fmt(d,{month:'short',day:'numeric'}), stamp=d=>date(d)+' · '+time(d)+' ET'
 function clock(){el('clock').textContent=stamp(Date.now())}
 clock();setInterval(clock,15000)
@@ -634,6 +639,7 @@ function observedSky(o){
   mode:thunder?'storm':mist?'mist':dense?'dense':partial?'partial':'clear'}
 }
 const motionPref=matchMedia('(prefers-reduced-motion: reduce)')
+let previewUntil=0,previewTimer,previewName='',previewSky=null
 let allowMotion=!motionPref.matches,liveObservation=null
 try{if(localStorage.getItem('echo-motion')==='off')allowMotion=false}catch{}
 const wrap=(x,n)=>((x%n)+n)%n
@@ -675,9 +681,61 @@ function sheet(i,thin){
 }
 function weatherPainter(canvas){
  const ctx=canvas.getContext('2d')
+ const full=canvas.id==='weatherFX'
+ // Cache panel geometry between layout changes. Let the weather show most clearly
+ // over the landscape and margins, with a lighter layer over the data panels.
+ let masks=[],dirty=true
+ function invalidate(){
+  if(dirty)return
+  dirty=true
+  if(!allowMotion)requestAnimationFrame(()=>{if(dirty)paint(1)})
+ }
+ function protectText(){
+  if(dirty){
+   masks=[]
+   for(const item of document.querySelectorAll('main section:not(#hero),.stats div,header,footer,#hero')){
+    const r=item.getBoundingClientRect()
+    if(r.bottom<=0||r.top>=h||!r.width)continue
+    masks.push([r.x,r.y,r.width,r.height,item.id==='hero',item.matches('header,footer'),parseFloat(getComputedStyle(item).borderTopLeftRadius)||0])
+   }
+   dirty=false
+  }
+  ctx.save()
+  ctx.globalCompositeOperation='destination-out'
+  for(const [x,y,width,height,hero,bar,radius] of masks){
+   if(bar){
+    const wash=ctx.createLinearGradient(0,y-12,0,y+height+12)
+    wash.addColorStop(0,'transparent');wash.addColorStop(.3,'rgba(0,0,0,.79)')
+    wash.addColorStop(.7,'rgba(0,0,0,.79)');wash.addColorStop(1,'transparent')
+    ctx.fillStyle=wash;ctx.fillRect(0,y-12,w,height+24)
+    continue
+   }
+   if(hero){
+    const fade=ctx.createLinearGradient(x,0,x+width,0)
+    fade.addColorStop(0,'rgba(0,0,0,.92)')
+    fade.addColorStop(width<620?.48:.24,'rgba(0,0,0,.74)')
+    fade.addColorStop(width<620?.86:.55,'rgba(0,0,0,.05)')
+    ctx.fillStyle=fade
+   }else ctx.fillStyle='rgba(0,0,0,.70)'
+   ctx.beginPath();ctx.roundRect(x,y,width,height,radius);ctx.fill()
+   if(hero){
+    const base=ctx.createLinearGradient(0,y+height-86,0,y+height)
+    base.addColorStop(0,'transparent');base.addColorStop(1,'rgba(0,0,0,.78)')
+    ctx.fillStyle=base;ctx.fill()
+   }
+  }
+  ctx.restore()
+ }
+ if(full){
+  window.addEventListener('scroll',invalidate,{passive:true})
+  const observer=new ResizeObserver(invalidate)
+  document.querySelectorAll('main,header,main section,aside,.stats,#stormSlot').forEach(node=>observer.observe(node))
+ }
  let weather=null,frame=0,visible=false,last=0,epoch=0,w=0,h=0
  function resize(){
-  const r=canvas.getBoundingClientRect(),ratio=Math.min(2,devicePixelRatio||1)
+  const r=canvas.getBoundingClientRect()
+  const ratio=full?Math.min(1.6,devicePixelRatio||1,Math.sqrt(2400000/Math.max(1,r.width*r.height))):Math.min(2,devicePixelRatio||1)
+  dirty=true
   w=r.width;h=r.height
   if(!w||!h)return
   canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)
@@ -689,9 +747,9 @@ function weatherPainter(canvas){
   if(allowMotion&&phase>2.3)return
   const glow=allowMotion?Math.sin(Math.PI*phase/2.3)**2:.62
   const x=w*(.68+.21*Math.abs(Math.cos(cycle*7.4)))
-  const y=h*.23
+  const y=h*(full?.11:.23)
   ctx.save()
-  ctx.globalAlpha=glow
+  ctx.globalAlpha=glow*(full?.86:1)
   const light=ctx.createRadialGradient(x,y,0,x,y,h*.63)
   light.addColorStop(0,'#e1e4ff99');light.addColorStop(.45,'#9895ff40');light.addColorStop(1,'#979fff00')
   ctx.fillStyle=light;ctx.fillRect(0,0,w,h)
@@ -715,6 +773,8 @@ function weatherPainter(canvas){
   const {thunder,rain,snow,ice,mist,dense,partial,wind,drift,intensity}=weather
   const day=['meadow','ember'].includes(document.documentElement.dataset.look)||(document.documentElement.dataset.look==='classic'&&isDay&&chosen!=='auto')
   const dx=Math.abs(drift)<3?3:drift*.85
+  const lightTheme=document.documentElement.dataset.look==='meadow'
+  const skyH=full?Math.min(h,Math.max(380,w*.49)):h
   ctx.save()
   if(dense||partial){
    const wash=ctx.createLinearGradient(0,0,0,h)
@@ -722,11 +782,17 @@ function weatherPainter(canvas){
    wash.addColorStop(1,thunder?'#26254f50':'#668baf00')
    ctx.fillStyle=wash;ctx.fillRect(0,0,w,h)
    for(let i=0;i<2;i++){
-    const span=Math.max(w,h*(i?3.4:4.8)),left=wrap(t*dx*(i?.89:.46)+i*218,span)-span
+    const span=Math.max(w,skyH*(i?2.35:3.25)),left=wrap(t*dx*(i?.89:.46)*(full?1.85:1)+i*218,span)-span
     ctx.globalAlpha=(dense?(i?.73:.96):(i?.35:.59))*(day?1:.61)*(thunder?.66:1)
     const cloud=sheet(i,!dense)
-    for(let x=left;x<w;x+=span)ctx.drawImage(cloud,Math.round(x),i?h*.014:-h*.12,Math.round(span),h*(i?.61:.85))
+    for(let x=left;x<w;x+=span)ctx.drawImage(cloud,Math.round(x),i?skyH*.014:-skyH*.12,Math.round(span)+.6,skyH*(i?.61:.85))
    }
+   ctx.globalAlpha=1
+  }
+  if(full&&(dense||partial)){
+   const span=Math.max(w,skyH*2),x=wrap(t*dx*1.2+70,span)
+   ctx.globalAlpha=dense?.34:.23
+   for(const left of [x-span,x])ctx.drawImage(sheet(2,false),Math.round(left),h*.38,Math.round(span)+.6,h*.96)
    ctx.globalAlpha=1
   }
   if(thunder)bolt(t)
@@ -734,7 +800,7 @@ function weatherPainter(canvas){
    const fog=ctx.createLinearGradient(0,0,0,h)
    fog.addColorStop(0,'#b2c4d161');fog.addColorStop(.69,'#dce5ebd6');fog.addColorStop(1,'#c4d3df44')
    ctx.fillStyle=fog;ctx.fillRect(0,0,w,h)
-   const span=Math.max(w,h*4)
+   const span=Math.max(w,skyH*3)
    ctx.globalAlpha=.63
    for(let i=0;i<3;i++){
     const x=wrap((dx*.5+4)*t*(i+1)+i*143,span)
@@ -743,7 +809,7 @@ function weatherPainter(canvas){
    ctx.globalAlpha=1
   }
   if(rain||ice||snow){
-   const count=Math.min(drops.length,Math.ceil(w*h/1200*intensity*(snow?.72:1)))
+   const count=Math.min(drops.length,Math.ceil(w*h/(full?2060:1200)*intensity*(snow?.72:1)))
    for(let i=0;i<count;i++){
     const [a,b,z,phase]=drops[i],flake=snow&&(!rain||i%2===0),pellet=ice&&!flake&&(!rain||i%3===0)
     const speed=flake?23+z*58:pellet?240+z*170:330+z*411
@@ -755,13 +821,13 @@ function weatherPainter(canvas){
      ctx.beginPath();ctx.arc(x,y,.65+z*z*(flake?2.75:1.3),0,Math.PI*2)
      ctx.fillStyle=flake?'#fff':'#ceeaff';ctx.fill()
     }else{
-     ctx.strokeStyle=day?'#d8f5ff':'#b5ddff';ctx.lineWidth=.6+z*.98
+     ctx.strokeStyle=full&&lightTheme?'#386798':day?'#d8f5ff':'#b5ddff';ctx.lineWidth=.6+z*.98
      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+sideways*.021,y+speed*.021);ctx.stroke()
     }
    }
   }else if(wind>25&&!mist){
-   ctx.strokeStyle='#d7f3ff88';ctx.lineWidth=1.3
-   for(let i=0;i<11;i++){
+   ctx.strokeStyle=lightTheme?'#29558699':'#d7f3ff88';ctx.lineWidth=1.3
+   for(let i=0;i<(full?27:11);i++){
     const [a,b,z]=drops[i],x=wrap(a*w+t*(drift||wind)*4,w+130)-100,y=b*h
     ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+38,y+z*12,x+92,y-2);ctx.stroke()
    }
@@ -772,10 +838,11 @@ function weatherPainter(canvas){
     ctx.globalAlpha=.65+Math.sin(t*.55)*.25;ctx.fillStyle=glow;ctx.fillRect(0,0,w,h)
    }else{
     ctx.fillStyle='#fff'
-    for(let i=0;i<42;i++){const [a,b,z,p]=drops[i];ctx.globalAlpha=.5+.37*Math.sin(t*(.6+z)+p);ctx.beginPath();ctx.arc(w*a,h*b*.49,z+.35,0,7);ctx.fill()}
+    for(let i=0;i<(full?155:42);i++){const [a,b,z,p]=drops[i];ctx.globalAlpha=.5+.37*Math.sin(t*(.6+z)+p);ctx.beginPath();ctx.arc(w*a,h*b*(full?1:.49),z+.35,0,7);ctx.fill()}
    }
   }
   ctx.restore()
+  if(full)protectText()
  }
  function tick(now){
   if(now-last>=1000/30){paint((now-epoch)/1000);last=now}
@@ -794,6 +861,7 @@ function weatherPainter(canvas){
 const liveSky=weatherPainter(el('weatherFX')),sampleSky=weatherPainter(el('demoFX'))
 function syncSky(o){
  liveObservation=o
+ if(previewUntil>Date.now())return
  const weather=observedSky(o)
  el('hero').dataset.clouds=weather?.mode||'unknown'
  liveSky.set(weather)
@@ -801,7 +869,7 @@ function syncSky(o){
 function motion(){
  el('animateSky').checked=allowMotion
  document.documentElement.toggleAttribute('data-still',!allowMotion)
- el('demoInfo').textContent=(allowMotion?'Animated':'Still')+' examples only. The live banner follows the latest CVG airport observation.'
+ el('demoInfo').textContent=(allowMotion?'Animated':'Still')+' examples only. The page follows the latest CVG airport observation.'
  liveSky.restart();sampleSky.restart()
 }
 motion()
@@ -820,6 +888,7 @@ el('samples').innerHTML=examples.map(x=>'<button>'+x+'</button>').join('')
 function example(name){
  const weather=observedSky({textDescription:name==='Thunderstorm'?'Thunderstorm Rain':name,timestamp:new Date().toISOString(),windSpeed:{value:name==='Windy'?42:16},windDirection:{value:255}})
  el('sampleLand').style.filter=weather.thunder?'brightness(.52)':weather.dense?'brightness(.74)':'none'
+ previewName=name;previewSky=weather
  sampleSky.set(weather)
  for(const b of el('samples').children)b.setAttribute('aria-pressed',b.textContent===name)
 }
@@ -829,6 +898,25 @@ el('demoOpen').onclick=()=>{
  el('sampleLand').innerHTML=scene.replaceAll('id="','id="sample-').replaceAll('url(#','url(#sample-')
  el('demo').showModal();example('Rain')
 }
+function endPreview(){
+ clearTimeout(previewTimer);previewUntil=0
+ el('stopPage').hidden=true
+ syncSky(liveObservation)
+}
+el('tryPage').onclick=()=>{
+ clearTimeout(previewTimer)
+ previewUntil=Date.now()+30000
+ el('demo').close();el('looks').close()
+ el('stopPage').textContent=previewName+' preview  ·  Return to live ×'
+ el('stopPage').hidden=false
+ el('stopPage').focus({preventScroll:true})
+ el('hero').dataset.clouds=previewSky.mode
+ liveSky.set(previewSky)
+ previewTimer=setTimeout(endPreview,30000)
+}
+el('stopPage').onclick=endPreview
+document.addEventListener('keydown',e=>{if(previewUntil&&e.key==='Escape'&&!document.querySelector('dialog[open]'))endPreview()})
+document.addEventListener('visibilitychange',()=>{if(previewUntil&&document.hidden)endPreview()})
 el('demoClose').onclick=()=>el('demo').close()
 el('demo').onclose=()=>sampleSky.set(null)
 setInterval(()=>{if(liveObservation&&!observedSky(liveObservation))syncSky(null)},30000)
