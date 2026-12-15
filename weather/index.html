@@ -7,7 +7,27 @@
 *{box-sizing:border-box}body{margin:0;background:#070f19;color:#f0f7ff;font:16px/1.45 system-ui,sans-serif; font-variant-numeric:tabular-nums}main{max-width:1170px;padding:0 24px;margin:auto}a{color:#70e6ec;text-decoration:none}a:hover{text-decoration:underline}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:24px 0}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-1px}h1 span,.accent{color:#64e7ec}h2{font-size:18px;letter-spacing:-.4px}small,footer,.muted{color:#a4b9cc;font-size:13px}button{border:1px solid #37556a;background:#132636;color:inherit;border-radius:30px;padding:9px 15px;font:inherit;font-size:14px;cursor:pointer}button:hover{background:#224659}section,aside{margin-bottom:16px;background:#0e1c2b;border:1px solid #203446;border-radius:20px;padding:22px;overflow:hidden}aside{padding:12px 20px;font-size:14px}aside.warn{background:#39291c;border-color:#ba8646;color:#ffda9b}summary{cursor:pointer}details p{white-space:pre-line;padding:12px 0;color:#d2e0ec}#hero{position:relative;isolation:isolate;background:linear-gradient(115deg,#0c2236,#204165);padding:30px}#land{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0d243a 12%,transparent)}#land svg{width:100%;height:100%}#hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#081b2df5,transparent 80%)}.label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.8px;color:#9ae9f4}#temperature{font-size:clamp(72px,8vw,110px);font-weight:550;letter-spacing:-6px;line-height:1.18}#condition{font-size:23px;font-weight:550;margin-bottom:6px}#source{display:block;margin-top:19px;color:#c4daed}.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}.stats div{padding:16px;background:#102132;border:1px solid #21374b;border-radius:16px}.stats b{display:block;font-size:19px;margin-top:4px;font-weight:550}.scroll{display:flex;overflow-x:auto;scrollbar-color:#385972 transparent;padding:18px 0 10px}.hour{flex:0 0 10%;min-width:86px;text-align:center;border-right:1px solid #23394a}.hour b,.hour small{display:block}.hour b{font-size:20px}.hour svg,.day svg{width:38px;height:38px;vertical-align:middle;margin:7px auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.day{border-top:1px solid #223748}.day summary{display:grid;grid-template-columns:90px 44px 1fr auto;align-items:center;gap:6px;font-size:14px}.day summary:hover{color:#64e7ec}.day b{text-align:right}#days{margin-top:16px}#radar{width:100%;display:block;border-radius:12px;margin:18px 0 12px}footer{padding:6px 0 30px;flex-wrap:wrap}#clock{font-size:14px}#refresh:disabled{opacity:.6}#alerts:empty{display:none}
 @media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr;gap:0}}
 @media(max-width:600px){#land g[stroke]{transform:translateX(92px)}#land circle[cx="740"]{transform:translateX(92px)}#land circle[cx="886"]{transform:translateX(72px)}main{padding:0 12px}header{padding:17px 2px}#clock{display:none}section,#hero{padding:17px}.stats{grid-template-columns:1fr 1fr}.stats div{padding:12px}.day summary{grid-template-columns:76px 35px 1fr auto;font-size:13px}.day svg{width:30px}h1{font-size:22px}.row{flex-wrap:wrap}#hero:after{background:linear-gradient(90deg,#081b2de6,transparent),linear-gradient(transparent 50%,#081b2dcc)}}
-</style></head><body><main>
+</style><style>
+#archive button[aria-pressed=true]{background:#79e7eb;color:#052032;border-color:transparent;font-weight:650}
+#archive button{padding:7px 12px}
+#ranges,#metrics{display:flex;gap:5px;flex-wrap:wrap}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:19px 0}
+.totals div{border-left:2px solid #3c788a;padding-left:13px}
+.totals strong{font-size:24px;display:block;font-weight:550}
+#plot{width:100%;display:block;margin:12px 0 0;touch-action:pan-y;cursor:crosshair}
+#pick{width:100%;accent-color:#64e7ec;margin:6px 0 12px}
+#reading{font-size:15px;color:#cae5fc}
+#archive p,.sky p{margin:10px 0;color:#afc6db;font-size:14px}
+.sky .skyline{display:flex;align-items:center;gap:20px;margin:20px 0}
+.skyline strong{font-size:21px;font-weight:550;display:block}
+.skyline svg{width:70px;height:70px;flex:none}
+.sky .row{padding:9px 0;border-top:1px solid #263a4c;font-size:14px}
+.sky .row span:first-child{color:#b3cadd}
+#historyMsg{margin-bottom:12px}
+#archive [hidden]{display:none}
+@media(max-width:650px){.totals{grid-template-columns:1fr 1fr}.totals strong{font-size:21px}.skyline strong{font-size:18px}#archive button{padding:7px 10px}.skyline svg{width:54px;height:54px}}
+</style>
+</head><body><main>
 <header><h1>Echo<span>Weather</span></h1><div class="row"><span id="clock"></span><button id="refresh">↻ Refresh</button></div></header>
 <aside id="alerts" aria-live="polite">Checking local alerts…</aside>
 <section id="hero"><div id="land" aria-hidden="true"></div><div class="label">Erlanger, KY · 41018</div><div id="temperature">—</div><div id="condition">Getting conditions…</div><p id="feel"></p><small id="source">Cincinnati / Northern Kentucky International Airport · KCVG</small></section>
@@ -15,7 +35,24 @@
 <section><div class="row"><h2>Hourly forecast</h2><small>24 hours · Precipitation chance</small></div><div id="hours" class="scroll">Loading forecast…</div></section>
 <div class="grid"><section><div class="row"><h2>Week ahead</h2><small>Select a day for details</small></div><div id="days"></div></section>
 <section><div class="row"><h2>Regional radar</h2><a href="https://radar.weather.gov/station/KILN">Interactive map ↗</a></div><img id="radar" alt="Wilmington, Ohio radar loop"><small id="radarNote">NWS Wilmington · KILN · See image for scan time</small></section></div>
-<footer><a href="/">← EchoV4ult</a><span>Eastern time · Refreshes every 5 minutes</span><a href="https://forecast.weather.gov/MapClick.php?lat=39.0167&amp;lon=-84.6008">National Weather Service ↗</a></footer>
+<section id="archive">
+<div class="row"><h2>Rainfall &amp; temperature</h2><div id="ranges" aria-label="Chart period"><button data-days="7">7 days</button><button data-days="30">30 days</button><button data-days="90">90 days</button></div></div>
+<p id="historyMsg">Getting daily records…</p>
+<div id="records" hidden>
+<div class="totals" id="totals"></div>
+<div class="row"><div id="metrics"><button data-type="rain">Precipitation</button><button data-type="temp">High &amp; low</button></div><small id="key"></small></div>
+<svg id="plot" height="216" role="img" aria-label="Daily history"></svg>
+<input id="pick" type="range" min="0" aria-label="Inspect a date on the chart">
+<div class="row"><output id="reading" for="pick"></output><a download id="csv">Download CSV ↓</a></div>
+<p>CVG Airport · Liquid equivalent includes melted snow. Today’s numbers can change. A dash means no report.</p>
+</div>
+<small>Daily records from the <a href="https://mesonet.agron.iastate.edu/sites/site.php?station=CVG&amp;network=KY_ASOS">Iowa Environmental Mesonet ↗</a></small>
+</section>
+<div class="grid sky">
+<section><h2>Sun &amp; daylight</h2><div id="sun">Loading…</div><small><a href="https://aa.usno.navy.mil/data/RS_OneDay">U.S. Naval Observatory ↗</a> · Erlanger</small></section>
+<section><h2>Moon phases</h2><div id="moon">Loading…</div><div id="phases"></div></section>
+</div>
+<footer><a href="/">← EchoV4ult</a><span>Eastern time · Alerts every minute · Weather every 5 min · History every 15 min</span><a href="https://forecast.weather.gov/MapClick.php?lat=39.0167&amp;lon=-84.6008">National Weather Service ↗</a></footer>
 </main><script>
 const el=id=>document.getElementById(id), zone='America/New_York', fmt=(date,opts)=>new Date(date).toLocaleString('en-US',{timeZone:zone,...opts}), time=d=>fmt(d,{hour:'numeric',minute:'2-digit'}), date=d=>fmt(d,{month:'short',day:'numeric'}), stamp=d=>date(d)+' · '+time(d)+' ET'
 function clock(){el('clock').textContent=stamp(Date.now())}
@@ -63,9 +100,9 @@ return `<details class="day"><summary><strong>${name}</strong>${icon(p)}<span>${
 }).join('')
 }
 function alerts(data){
-const active=data.features.map(f=>f.properties).filter(p=>!p.expires||Date.parse(p.expires)>Date.now())
+const active=data.features.map(f=>f.properties).filter(p=>p.status==='Actual'&&p.messageType!=='Cancel'&&(!p.expires||Date.parse(p.expires)>Date.now()))
 el('alerts').className=active.length?'warn':''
-el('alerts').innerHTML=active.length?active.map(p=>`<details><summary>${esc(p.headline||p.event)}</summary><p>${esc(p.description||'')}</p><p>${esc(p.instruction||'')}</p><a href="https://www.weather.gov/iln/">NWS Wilmington ↗</a></details>`).join(''):'<span class="accent">●</span> &nbsp;No active NWS alerts for Erlanger <small> · Checked '+time(Date.now())+'</small>'
+el('alerts').innerHTML=active.length?active.map(p=>`<details ${/Warning$/i.test(p.event)?"open":""}><summary>${esc(p.headline||p.event)}</summary><p>${esc(p.description||'')}</p><p>${esc(p.instruction||'')}</p><a href="https://www.weather.gov/iln/">NWS Wilmington ↗</a></details>`).join(''):'<span class="accent">●</span> &nbsp;No active NWS alerts for Erlanger <small> · Checked '+time(Date.now())+'</small>'
 }
 async function feed(path,render,id,message){
 try{
@@ -74,14 +111,153 @@ if(!response.ok)throw Error()
 const data=await response.json()
 const opened=Array.from(el(id).querySelectorAll('details[open]'),d=>d.querySelector('summary').textContent)
 render(data)
-for(const d of el(id).querySelectorAll('details'))d.open=opened.includes(d.querySelector('summary').textContent)
+for(const d of el(id).querySelectorAll('details'))d.open=d.open||opened.includes(d.querySelector('summary').textContent)
 }catch{
 if(id==='condition')for(const k of ['temperature','stats','feel','source'])el(k).textContent=''
 if(id==='alerts')el(id).className='warn'
 el(id).innerHTML=message+' · <a href="https://forecast.weather.gov/MapClick.php?lat=39.0167&amp;lon=-84.6008">Check NWS ↗</a>'
 }
 }
-async function refresh(){
+const localDay=(t=Date.now())=>fmt(t,{year:'numeric',month:'2-digit',day:'2-digit'}).split('/').map((x,i,a)=>a[[2,0,1][i]]).join('-')
+const shift=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+86400000*n).toISOString().slice(0,10)
+const dayName=d=>date(d+'T12:00:00Z')
+let days=30,metric='rain',archive=[],series=[],selected=0,skyDay='',phaseTimes=[],lastHistory=0
+const rainText=n=>n==null?'—':n>0&&n<.005?'Trace':n.toFixed(2)+' in'
+const degree=n=>n==null?'—':Math.round(n)+'°F'
+function total(list){
+ if(!list.length||list.some(x=>x.rain==null))return '—'
+ const sum=list.reduce((s,x)=>s+(x.rain>=.005?x.rain:0),0)
+ return rainText(sum||Number(list.some(x=>x.rain>0))*.0001)
+}
+function chart(reset=false){
+ if(!archive.length)return
+ series=archive.slice(-days)
+ const slider=el('pick')
+ slider.max=days-1
+ if(reset)selected=days-1
+ slider.value=selected
+ for(const b of document.querySelectorAll('#archive button'))b.setAttribute('aria-pressed',b.dataset.days==days||b.dataset.type===metric)
+ el('key').innerHTML=metric==='rain'?'Inches · T = trace':'<span style="color:#ffbc70">● High</span> &nbsp; <span class="accent">● Low</span> · °F'
+ const csv=['Date,High_F,Low_F,Precip_in (T = trace)',...series.map(r=>[r.d,r.hi,r.lo,r.rain===.0001?'T':r.rain].join(','))].join('\r\n')
+ el('csv').href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv)
+ el('csv').download='EchoWeather-CVG-'+series[0].d+'-to-'+series.at(-1).d+'.csv'
+ draw()
+}
+function draw(){
+ if(!series.length)return
+ const svg=el('plot'),w=svg.clientWidth,left=42,step=(w-left-5)/days,x=i=>left+step*(i+.5),rain=metric==='rain'
+ const values=series.flatMap(r=>rain?[r.rain]:[r.hi,r.lo]).filter(Number.isFinite)
+ const min=rain||!values.length?0:Math.floor(Math.min(...values)/10)*10-5
+ const max=rain?Math.max(.04,Math.ceil(Math.max(0,...values)*25)/25):Math.max(min+20,Math.ceil(Math.max(...values)/10)*10+5)
+ const y=v=>178-160*(v-min)/(max-min)
+ let s='<g font-family="system-ui" font-size="11" fill="#a4b9cc">'
+ for(let i=0;i<=4;i++){
+ const v=min+(max-min)*i/4
+ s+='<path stroke="#273e50" d="M42 '+y(v)+'H'+w+'"/><text x="35" y="'+(y(v)+4)+'" text-anchor="end">'+(rain?v.toFixed(2):+v.toFixed(1)+'°')+'</text>'
+ }
+ s+='<rect x="'+(x(selected)-Math.max(2,step*.48))+'" y="8" width="'+Math.max(4,step*.96)+'" height="172" rx="3" fill="#65e7ec" opacity=".12"/>'
+ series.forEach((r,i)=>{
+ const a=x(i),b=Math.min(step*.68,36)
+ if(rain&&r.rain!=null){
+ const h=Math.max(r.rain>0?3:1,178-y(r.rain))
+ s+='<rect x="'+(a-b/2)+'" y="'+(178-h)+'" width="'+b+'" height="'+h+'" rx="'+Math.min(4,b/3,h/2)+'" fill="'+(selected===i?'#c6ffff':'#58cddf')+'"/>'
+ if(r.rain===.0001&&step>12)s+='<text x="'+a+'" y="170" text-anchor="middle">T</text>'
+ }else if(rain||r.hi==null||r.lo==null)s+='<text x="'+a+'" y="167" text-anchor="middle">–</text>'
+ if(!i||i===days-1||(i%Math.ceil(days/(w<500?3:7))===0&&days-i>Math.ceil(days/(w<500?3:7))*.65))s+='<text x="'+a+'" y="202" text-anchor="'+(!i?'start':i===days-1?'end':'middle')+'">'+dayName(r.d)+'</text>'
+ })
+ if(!rain)for(const [k,color] of [['hi','#ffbc70'],['lo','#64e7ec']]){
+ let path=''
+ series.forEach((r,i)=>{if(r[k]!=null){path+=(series[i-1]?.[k]!=null?'L':'M')+x(i)+' '+y(r[k]);s+='<circle cx="'+x(i)+'" cy="'+y(r[k])+'" r="'+(selected===i?4:days>30?1.4:2.6)+'" fill="'+color+'"/>'}})
+ s+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2"/>'
+ }
+ svg.innerHTML=s+'</g>'
+ const r=series[selected]
+ const label=dayName(r.d)+' · '+rainText(r.rain)+' · High '+degree(r.hi)+' · Low '+degree(r.lo)
+ el('reading').textContent=label
+ el('pick').setAttribute('aria-valuetext',label)
+ svg.setAttribute('aria-label',(rain?'Precipitation':'Temperature')+' for '+days+' days. '+label)
+}
+el('plot').onpointerdown=el('plot').onpointermove=e=>{
+ if(e.type==='pointermove'&&e.pointerType!=='mouse'||!series.length)return
+ const box=el('plot').getBoundingClientRect()
+ const i=Math.max(0,Math.min(days-1,Math.floor((e.clientX-box.left-42)*days/(box.width-47))))
+ if(selected!==i){selected=i;el('pick').value=i;draw()}
+}
+el('pick').oninput=e=>{selected=+e.target.value;draw()}
+el('ranges').onclick=e=>{if(e.target.dataset.days){days=+e.target.dataset.days;chart(true)}}
+el('metrics').onclick=e=>{if(e.target.dataset.type){metric=e.target.dataset.type;chart()}}
+window.addEventListener('resize',draw)
+async function historyData(today){
+ const first=shift(today,-89)
+ const url='https://mesonet.agron.iastate.edu/cgi-bin/request/daily.py?network=KY_ASOS&stations=CVG&sts='+first+'&ets='+shift(today,1)+'&var=max_temp_f&var=min_temp_f&var=precip_in&format=csv'
+ try{
+ const response=await fetch(url,{signal:AbortSignal.timeout(15000)})
+ if(!response.ok)throw Error()
+ const records=new Map(),num=x=>x?.trim()&&Number.isFinite(+x)?+x:null
+ for(const line of (await response.text()).split('\n')){
+ const [id,d,h,l,r]=line.split(',')
+ if(id==='CVG')records.set(d,{d,hi:num(h),lo:num(l),rain:r==='T'?.0001:num(r)})
+ }
+ if(!records.size)throw Error()
+ const reset=!archive.length||archive.at(-1).d!==today
+ archive=Array.from({length:90},(_,i)=>{const d=shift(first,i);return records.get(d)||{d}})
+ const month=archive.filter(r=>r.d.slice(0,7)===today.slice(0,7))
+ el('totals').innerHTML=[['Today so far',archive.slice(-1)],['Yesterday',archive.slice(-2,-1)],['Last 7 days',archive.slice(-7)],['Month to date',month]].map(([name,list])=>'<div><small>'+name+'</small><strong>'+total(list)+'</strong></div>').join('')
+ el('records').hidden=false
+ lastHistory=Date.now()
+ el('historyMsg').textContent='Daily precipitation through '+dayName(today)+' · Checked '+time(lastHistory)+' ET'
+ chart(reset)
+ }catch{el('records').hidden=true;el('historyMsg').textContent='Daily records unavailable. Totals will retry on refresh.'}
+}
+function skyRow(label,value){return '<div class="row"><span>'+esc(label)+'</span><span>'+esc(value)+'</span></div>'}
+async function usno(path){
+ const r=await fetch('https://aa.usno.navy.mil/api/'+path,{signal:AbortSignal.timeout(14000)})
+ if(!r.ok)throw Error()
+ return r.json()
+}
+function showPhases(){
+ el('phases').innerHTML=phaseTimes.filter(p=>p.t>Date.now()).slice(0,3).map(p=>skyRow(p.phase,stamp(p.t))).join('')
+}
+async function lunar(today){
+ try{
+ const data=await usno('moon/phases/date?date='+today+'&nump=5')
+ phaseTimes=data.phasedata.map(p=>({phase:p.phase,t:Date.UTC(p.year,p.month-1,p.day,...p.time.split(':').map(Number))}))
+ showPhases()
+ }catch{phaseTimes=[];el('phases').textContent='Upcoming phases unavailable.'}
+}
+async function sky(today){
+ try{
+ const data=(await usno('rstt/oneday?date='+today+'&coords=39.0167,-84.6008&tz=-5&dst=true')).properties.data
+ const minutes=(list,event)=>{
+ const match=list.find(p=>p.phen===event)?.time.match(/^(\d+):(\d+)/)
+ return match?Number(match[1])*60+Number(match[2]):null
+ }
+ const sun=k=>minutes(data.sundata,k),moon=k=>minutes(data.moondata,k)
+ const clockLabel=n=>n==null?'—':(Math.floor(n/60)%12||12)+':'+String(n%60).padStart(2,'0')+(n>=720?' PM':' AM')
+ const duration=sun('Set')-sun('Rise')
+ el('sun').innerHTML='<div class="skyline"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" stroke="#ffbf6133" fill="#ffbf6110"/><circle cx="40" cy="40" r="21" fill="#ffbf61"/><path stroke="#ffbf61" stroke-width="3" d="M40 7v8M40 65v8M7 40h8M65 40h8M17 17l6 6M57 57l6 6M17 63l6-6M57 23l6-6"/></svg><div><strong>'+Math.floor(duration/60)+'h '+duration%60+'m of daylight</strong><small>'+dayName(today)+' · Eastern time</small></div></div>'+['Rise','Set','Begin Civil Twilight','End Civil Twilight'].map((key,i)=>skyRow(['Sunrise','Sunset','Civil dawn','Civil dusk'][i],clockLabel(sun(key)))).join('')
+ const light=parseFloat(data.fracillum)/100,side=/waning|last/i.test(data.curphase)?0:1
+ const moonShape='<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="#223b58" stroke="#516985"/><path fill="#e6f1ff" d="M40 5 A35 35 0 0 '+side+' 40 75 A'+Math.abs(35-70*light)+' 35 0 0 '+(light>.5?side:1-side)+' 40 5"/></svg>'
+ el('moon').innerHTML='<div class="skyline">'+moonShape+'<div><strong>'+esc(data.curphase)+'</strong><small>'+esc(data.fracillum)+' illuminated at noon</small></div></div>'+skyRow('Moonrise / set',clockLabel(moon('Rise'))+' / '+clockLabel(moon('Set')))
+ skyDay=today
+ }catch{skyDay='';el('sun').textContent='Sun times unavailable. ';el('moon').textContent='Moon data unavailable.'}
+}
+async function extras(force){
+ const today=localDay(),tasks=[]
+ if(force||archive.at(-1)?.d!==today||Date.now()-lastHistory>=900000)tasks.push(historyData(today))
+ if(today!==skyDay||!phaseTimes.length)tasks.push(sky(today),lunar(today))
+ else showPhases()
+ await Promise.all(tasks)
+}
+let checking=false
+async function checkAlerts(){
+ if(checking)return
+ checking=true
+ try{await feed('alerts/active?point=39.0167,-84.6008',alerts,'alerts','Alert status unknown')}finally{checking=false}
+}
+setInterval(checkAlerts,60000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+async function refresh(force=false){
 if(el('refresh').disabled)return
 el('refresh').disabled=true
 el('refresh').textContent='Updating…'
@@ -90,9 +266,9 @@ radar.onerror=()=>{radar.hidden=true;radar.style.display='none';el('radarNote').
 radar.onload=()=>{radar.hidden=false;radar.style.display='block';el('radarNote').textContent='NWS Wilmington · KILN · See image for scan time'}
 radar.src='https://radar.weather.gov/ridge/standard/KILN_loop.gif?t='+Math.floor(Date.now()/300000)
 const grid='gridpoints/ILN/33,34/forecast'
-await Promise.all([feed('stations/KCVG/observations/latest',d=>current(d.properties),'condition','Observation unavailable'),feed(grid,h=>weekly(h),'days','Forecast unavailable'),feed(grid+'/hourly',hourly,'hours','Hourly forecast unavailable'),feed('alerts/active?point=39.0167,-84.6008',alerts,'alerts','Alert status unknown')])
+await Promise.all([extras(force),feed('stations/KCVG/observations/latest',d=>current(d.properties),'condition','Observation unavailable'),feed(grid,h=>weekly(h),'days','Forecast unavailable'),feed(grid+'/hourly',hourly,'hours','Hourly forecast unavailable'),checkAlerts()])
 el('refresh').disabled=false
 el('refresh').textContent='↻ Refresh'
 }
-landscape(false);el('refresh').onclick=refresh;refresh();setInterval(refresh,300000)
+landscape(false);el('refresh').onclick=()=>refresh(true);refresh();setInterval(refresh,300000)
 </script></body></html>
