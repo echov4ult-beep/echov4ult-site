@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EchoWeather · Erlanger, KY 41018 | EchoV4ult</title>
+<meta name="description" content="Erlanger, Kentucky weather, nearby CVG observations, hourly forecast, alerts and Wilmington radar from the National Weather Service.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070f19;color:#f0f7ff;font:16px/1.45 system-ui,sans-serif; font-variant-numeric:tabular-nums}main{max-width:1170px;padding:0 24px;margin:auto}a{color:#70e6ec;text-decoration:none}a:hover{text-decoration:underline}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:24px 0}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-1px}h1 span,.accent{color:#64e7ec}h2{font-size:18px;letter-spacing:-.4px}small,footer,.muted{color:#a4b9cc;font-size:13px}button{border:1px solid #37556a;background:#132636;color:inherit;border-radius:30px;padding:9px 15px;font:inherit;font-size:14px;cursor:pointer}button:hover{background:#224659}section,aside{margin-bottom:16px;background:#0e1c2b;border:1px solid #203446;border-radius:20px;padding:22px;overflow:hidden}aside{padding:12px 20px;font-size:14px}aside.warn{background:#39291c;border-color:#ba8646;color:#ffda9b}summary{cursor:pointer}details p{white-space:pre-line;padding:12px 0;color:#d2e0ec}#hero{position:relative;isolation:isolate;background:linear-gradient(115deg,#0c2236,#204165);padding:30px}#land{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0d243a 12%,transparent)}#land svg{width:100%;height:100%}#hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#081b2df5,transparent 80%)}.label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.8px;color:#9ae9f4}#temperature{font-size:clamp(72px,8vw,110px);font-weight:550;letter-spacing:-6px;line-height:1.18}#condition{font-size:23px;font-weight:550;margin-bottom:6px}#source{display:block;margin-top:19px;color:#c4daed}.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}.stats div{padding:16px;background:#102132;border:1px solid #21374b;border-radius:16px}.stats b{display:block;font-size:19px;margin-top:4px;font-weight:550}.scroll{display:flex;overflow-x:auto;scrollbar-color:#385972 transparent;padding:18px 0 10px}.hour{flex:0 0 10%;min-width:86px;text-align:center;border-right:1px solid #23394a}.hour b,.hour small{display:block}.hour b{font-size:20px}.hour svg,.day svg{width:38px;height:38px;vertical-align:middle;margin:7px auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.day{border-top:1px solid #223748}.day summary{display:grid;grid-template-columns:90px 44px 1fr auto;align-items:center;gap:6px;font-size:14px}.day summary:hover{color:#64e7ec}.day b{text-align:right}#days{margin-top:16px}#radar{width:100%;display:block;border-radius:12px;margin:18px 0 12px}footer{padding:6px 0 30px;flex-wrap:wrap}#clock{font-size:14px}#refresh:disabled{opacity:.6}#alerts:empty{display:none}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr;gap:0}}
+@media(max-width:600px){#land g[stroke]{transform:translateX(92px)}#land circle[cx="740"]{transform:translateX(92px)}#land circle[cx="886"]{transform:translateX(72px)}main{padding:0 12px}header{padding:17px 2px}#clock{display:none}section,#hero{padding:17px}.stats{grid-template-columns:1fr 1fr}.stats div{padding:12px}.day summary{grid-template-columns:76px 35px 1fr auto;font-size:13px}.day svg{width:30px}h1{font-size:22px}.row{flex-wrap:wrap}#hero:after{background:linear-gradient(90deg,#081b2de6,transparent),linear-gradient(transparent 50%,#081b2dcc)}}
+</style></head><body><main>
+<header><h1>Echo<span>Weather</span></h1><div class="row"><span id="clock"></span><button id="refresh">↻ Refresh</button></div></header>
+<aside id="alerts" aria-live="polite">Checking local alerts…</aside>
+<section id="hero"><div id="land" aria-hidden="true"></div><div class="label">Erlanger, KY · 41018</div><div id="temperature">—</div><div id="condition">Getting conditions…</div><p id="feel"></p><small id="source">Cincinnati / Northern Kentucky International Airport · KCVG</small></section>
+<div class="stats" id="stats"></div>
+<section><div class="row"><h2>Hourly forecast</h2><small>24 hours · Precipitation chance</small></div><div id="hours" class="scroll">Loading forecast…</div></section>
+<div class="grid"><section><div class="row"><h2>Week ahead</h2><small>Select a day for details</small></div><div id="days"></div></section>
+<section><div class="row"><h2>Regional radar</h2><a href="https://radar.weather.gov/station/KILN">Interactive map ↗</a></div><img id="radar" alt="Wilmington, Ohio radar loop"><small id="radarNote">NWS Wilmington · KILN · See image for scan time</small></section></div>
+<footer><a href="/">← EchoV4ult</a><span>Eastern time · Refreshes every 5 minutes</span><a href="https://forecast.weather.gov/MapClick.php?lat=39.0167&amp;lon=-84.6008">National Weather Service ↗</a></footer>
+</main><script>
+const el=id=>document.getElementById(id), zone='America/New_York', fmt=(date,opts)=>new Date(date).toLocaleString('en-US',{timeZone:zone,...opts}), time=d=>fmt(d,{hour:'numeric',minute:'2-digit'}), date=d=>fmt(d,{month:'short',day:'numeric'}), stamp=d=>date(d)+' · '+time(d)+' ET'
+function clock(){el('clock').textContent=stamp(Date.now())}
+clock();setInterval(clock,15000)
+function landscape(day){
+let lights=Array.from({length:96},(_,i)=>'<circle cx="'+(i*73%999)+'" cy="'+(243+i*27%44)+'" r="1.3" fill="'+(i%3?'#ffce8b':'#95edff')+'"/>').join('')
+el('land').innerHTML=`<svg viewBox="0 0 1000 300" preserveAspectRatio="xMaxYMid slice"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${day?'#156698':'#10223f'}"/><stop offset=".63" stop-color="${day?'#68bed5':'#40578a'}"/><stop offset="1" stop-color="#ffa270"/></linearGradient><radialGradient id="glow"><stop stop-color="#fff4c9" stop-opacity=".55"/><stop offset="1" stop-color="#fff4c9" stop-opacity="0"/></radialGradient></defs>
+<rect width="1000" height="300" fill="url(#sky)"/><circle cx="886" cy="88" r="110" fill="url(#glow)"/><circle cx="886" cy="88" r="32" fill="${day?'#ffe298':'#e2f2ff'}"/>
+<path fill="#c3e5ff" opacity=".3" d="M410 111l223-18 70 6 73-2 120 14zM802 137l156-19 80 5v14z"/>
+<path fill="#365075" d="M0 245Q500 120 665 201T1000 173V300H0"/><path fill="#193553" d="M0 240Q420 134 600 220T1000 201V300H0"/>
+<path fill="#0c233b" d="M0 252L600 241l40-11 60 12 45-17 80 14 90-10 85-12V300H0"/>${lights}
+<g stroke="#071a30" stroke-width="4" fill="none"><path d="M720 245L740 67 760 245M740 67V36M731 147l22 39-30 41h34l-30-41 22-39zM728 104h24M726 129h28"/></g><circle cx="740" cy="35" r="4" fill="#ff766d"/><g stroke="#8fe9ff" stroke-width="2" fill="none"><path d="M728 24q-10 11 0 22m24-22q10 11 0 22M719 16q-18 19 0 38m42-38q18 19 0 38"/></g><path fill="#081c2f" d="M0 300V220L710 250Q805 290 1000 254V300"/></svg>`
+}
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function icon(p){
+const s=p.shortForecast,cloud=/cloud|rain|snow|shower|storm|drizzle|fog|sleet/i.test(s)
+return `<svg viewBox="0 0 44 44" role="img" aria-label="${esc(s).replaceAll('"','&quot;')}"><title>${esc(s)}</title><g transform="translate(${cloud?'14 14':'22 22'})">${p.isDaytime?'<circle r="9" fill="#ffcc63"/><path stroke="#ffcc63" stroke-width="2" d="M0-14v3M0 11v3M-14 0h3M11 0h3M-10-10l2 2M8 8l2 2M-10 10l2-2M8-8l2-2"/>':'<path fill="#9abafa" d="M4-11A12 12 0 1 0 11 6Q-4 6 4-11"/>'}</g>${cloud?'<path fill="#d5e5f5" d="M12 31a8 8 0 1 1 2-16 11 11 0 0 1 21 3 7 7 0 0 1-1 13z"/>':''}${/storm/i.test(s)?'<path fill="#ffcc63" d="M21 25h8l-6 7h5L15 44l5-10h-5z"/>':/snow|sleet/i.test(s)?'<g fill="white"><circle cx="15" cy="37" r="2"/><circle cx="23" cy="39" r="2"/><circle cx="31" cy="37" r="2"/></g>':/rain|shower|drizzle/i.test(s)?'<path stroke="#54dcff" stroke-width="3" d="M16 34l-3 6M25 34l-3 6M34 34l-3 6"/>':''}</svg>`
+}
+const round=(v,f=x=>x,unit='')=>Number.isFinite(v)?Math.round(f(v))+unit:'—', temp=v=>round(v,x=>x*1.8+32,'°F')
+function current(o){
+const v=k=>o[k]?.value,deg=v('windDirection'),dir=deg==null?'':['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8]
+el('temperature').textContent=temp(v('temperature'))
+el('condition').textContent=o.textDescription||'CVG observation'
+const feels=v('windChill')??v('heatIndex')
+el('feel').textContent=feels==null?'':'Feels like '+temp(feels)
+el('source').textContent='CVG Airport · '+(Date.now()-Date.parse(o.timestamp)>5400000?'Older reading · ':'Observed ')+stamp(o.timestamp)
+el('stats').innerHTML=[['Wind',dir+' '+round(v('windSpeed'),x=>x*.621371,' mph')],['Gusts',round(v('windGust'),x=>x*.621371,' mph')],['Humidity',round(v('relativeHumidity'),x=>x,'%')],['Dew point',temp(v('dewpoint'))],['Pressure',v('barometricPressure')==null?'—':(v('barometricPressure')/3386.389).toFixed(2)+' inHg'],['Visibility',round(v('visibility'),x=>x/1609.344,' mi')]].map(([k,x])=>'<div><small>'+k+'</small><b>'+x+'</b></div>').join('')
+}
+const periods=data=>{const list=data.properties.periods.filter(p=>Date.parse(p.endTime)>Date.now());if(!list.length)throw Error();return list}
+function hourly(data){
+const list=periods(data)
+landscape(list[0].isDaytime)
+el('hours').innerHTML=list.slice(0,24).map(p=>`<div class="hour"><small>${fmt(p.startTime,{hour:'numeric'})}</small>${icon(p)}<b>${p.temperature}°</b><small class="accent">${round(p.probabilityOfPrecipitation?.value,x=>x,'%')}</small></div>`).join('')
+}
+function weekly(data){
+const groups=new Map()
+for(const p of periods(data)){
+const k=date(p.startTime)
+if(!groups.has(k))groups.set(k,[])
+groups.get(k).push(p)
+}
+el('days').innerHTML=Array.from(groups.values()).map(ps=>{
+const p=ps[0],name=date(p.startTime)==date(Date.now())?(p.isDaytime?'Today':'Tonight'):fmt(p.startTime,{weekday:'short'})
+return `<details class="day"><summary><strong>${name}</strong>${icon(p)}<span>${esc(p.shortForecast)}</span><b>${ps.map(x=>x.temperature+'°').join(' / ')}</b></summary>${ps.map(x=>'<p><strong>'+esc(x.name)+'</strong> · '+esc(x.detailedForecast)+'</p>').join('')}</details>`
+}).join('')
+}
+function alerts(data){
+const active=data.features.map(f=>f.properties).filter(p=>!p.expires||Date.parse(p.expires)>Date.now())
+el('alerts').className=active.length?'warn':''
+el('alerts').innerHTML=active.length?active.map(p=>`<details><summary>${esc(p.headline||p.event)}</summary><p>${esc(p.description||'')}</p><p>${esc(p.instruction||'')}</p><a href="https://www.weather.gov/iln/">NWS Wilmington ↗</a></details>`).join(''):'<span class="accent">●</span> &nbsp;No active NWS alerts for Erlanger <small> · Checked '+time(Date.now())+'</small>'
+}
+async function feed(path,render,id,message){
+try{
+const response=await fetch('https://api.weather.gov/'+path,{signal:AbortSignal.timeout(15000),cache:'no-cache'})
+if(!response.ok)throw Error()
+const data=await response.json()
+const opened=Array.from(el(id).querySelectorAll('details[open]'),d=>d.querySelector('summary').textContent)
+render(data)
+for(const d of el(id).querySelectorAll('details'))d.open=opened.includes(d.querySelector('summary').textContent)
+}catch{
+if(id==='condition')for(const k of ['temperature','stats','feel','source'])el(k).textContent=''
+if(id==='alerts')el(id).className='warn'
+el(id).innerHTML=message+' · <a href="https://forecast.weather.gov/MapClick.php?lat=39.0167&amp;lon=-84.6008">Check NWS ↗</a>'
+}
+}
+async function refresh(){
+if(el('refresh').disabled)return
+el('refresh').disabled=true
+el('refresh').textContent='Updating…'
+const radar=el('radar')
+radar.onerror=()=>{radar.hidden=true;radar.style.display='none';el('radarNote').textContent='Radar unavailable. Use the interactive map above.'}
+radar.onload=()=>{radar.hidden=false;radar.style.display='block';el('radarNote').textContent='NWS Wilmington · KILN · See image for scan time'}
+radar.src='https://radar.weather.gov/ridge/standard/KILN_loop.gif?t='+Math.floor(Date.now()/300000)
+const grid='gridpoints/ILN/33,34/forecast'
+await Promise.all([feed('stations/KCVG/observations/latest',d=>current(d.properties),'condition','Observation unavailable'),feed(grid,h=>weekly(h),'days','Forecast unavailable'),feed(grid+'/hourly',hourly,'hours','Hourly forecast unavailable'),feed('alerts/active?point=39.0167,-84.6008',alerts,'alerts','Alert status unknown')])
+el('refresh').disabled=false
+el('refresh').textContent='↻ Refresh'
+}
+landscape(false);el('refresh').onclick=refresh;refresh();setInterval(refresh,300000)
+</script></body></html>
