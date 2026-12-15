@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#070f19;color:#f0f7ff;font:16px/1.45 system-ui,sans-serif; font-variant-numeric:tabular-nums}main{max-width:1170px;padding:0 24px;margin:auto}a{color:#70e6ec;text-decoration:none}a:hover{text-decoration:underline}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:24px 0}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-1px}h1 span,.accent{color:#64e7ec}h2{font-size:18px;letter-spacing:-.4px}small,footer,.muted{color:#a4b9cc;font-size:13px}button{border:1px solid #37556a;background:#132636;color:inherit;border-radius:30px;padding:9px 15px;font:inherit;font-size:14px;cursor:pointer}button:hover{background:#224659}section,aside{margin-bottom:16px;background:#0e1c2b;border:1px solid #203446;border-radius:20px;padding:22px;overflow:hidden}aside{padding:12px 20px;font-size:14px}aside.warn{background:#39291c;border-color:#ba8646;color:#ffda9b}summary{cursor:pointer}details p{white-space:pre-line;padding:12px 0;color:#d2e0ec}#hero{position:relative;isolation:isolate;background:linear-gradient(115deg,#0c2236,#204165);padding:30px}#land{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0d243a 12%,transparent)}#land svg{width:100%;height:100%}#hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#081b2df5,transparent 80%)}.label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.8px;color:#9ae9f4}#temperature{font-size:clamp(72px,8vw,110px);font-weight:550;letter-spacing:-6px;line-height:1.18}#condition{font-size:23px;font-weight:550;margin-bottom:6px}#source{display:block;margin-top:19px;color:#c4daed}.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}.stats div{padding:16px;background:#102132;border:1px solid #21374b;border-radius:16px}.stats b{display:block;font-size:19px;margin-top:4px;font-weight:550}.scroll{display:flex;overflow-x:auto;scrollbar-color:#385972 transparent;padding:18px 0 10px}.hour{flex:0 0 10%;min-width:86px;text-align:center;border-right:1px solid #23394a}.hour b,.hour small{display:block}.hour b{font-size:20px}.hour svg,.day svg{width:38px;height:38px;vertical-align:middle;margin:7px auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.day{border-top:1px solid #223748}.day summary{display:grid;grid-template-columns:90px 44px 1fr auto;align-items:center;gap:6px;font-size:14px}.day summary:hover{color:#64e7ec}.day b{text-align:right}#days{margin-top:16px}#radar{width:100%;display:block;border-radius:12px;margin:18px 0 12px}footer{padding:6px 0 30px;flex-wrap:wrap}#clock{font-size:14px}#refresh:disabled{opacity:.6}#alerts:empty{display:none}
 @media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr;gap:0}}
-@media(max-width:600px){#land g[stroke]{transform:translateX(92px)}#land circle[cx="740"]{transform:translateX(92px)}#land circle[cx="886"]{transform:translateX(72px)}main{padding:0 12px}header{padding:17px 2px}#clock{display:none}section,#hero{padding:17px}.stats{grid-template-columns:1fr 1fr}.stats div{padding:12px}.day summary{grid-template-columns:76px 35px 1fr auto;font-size:13px}.day svg{width:30px}h1{font-size:22px}.row{flex-wrap:wrap}#hero:after{background:linear-gradient(90deg,#081b2de6,transparent),linear-gradient(transparent 50%,#081b2dcc)}}
+@media(max-width:600px){[data-look="classic"] #land g[stroke]{transform:translateX(92px)}[data-look="classic"] #land circle[cx="740"]{transform:translateX(92px)}[data-look="classic"] #land circle[cx="886"]{transform:translateX(72px)}main{padding:0 12px}header{padding:17px 2px}#clock{display:none}section,#hero{padding:17px}.stats{grid-template-columns:1fr 1fr}.stats div{padding:12px}.day summary{grid-template-columns:76px 35px 1fr auto;font-size:13px}.day svg{width:30px}h1{font-size:22px}.row{flex-wrap:wrap}#hero:after{background:linear-gradient(90deg,#081b2de6,transparent),linear-gradient(transparent 50%,#081b2dcc)}}
 </style><style>
 #archive button[aria-pressed=true]{background:#79e7eb;color:#052032;border-color:transparent;font-weight:650}
 #archive button{padding:7px 12px}
@@ -57,8 +57,78 @@
 .level{margin:28px 18px 65px 0;height:9px;background:#33465a;border-radius:8px;position:relative}.level i{display:block;height:100%;background:linear-gradient(90deg,#2589bf,#65e7eb);border-radius:8px}.level span{position:absolute;transform:translateX(-50%);font-size:11px;text-align:center;top:-5px;white-space:nowrap;color:#b9ccdd}.level span:before{content:"";display:block;height:19px;width:2px;background:#ffbe75;margin:auto auto 6px}
 </style>
 
-</head><body><main>
-<header><h1>Echo<span>Weather</span></h1><div class="row"><span id="clock"></span><button id="refresh">↻ Refresh</button></div></header>
+<style>
+:root{color-scheme:dark;--bg:#070f19;--card:#0e1c2b;--tile:#102132;--edge:#263e51;--ink:#f0f7ff;--soft:#abc1d4;--accent:#64e7ec;--hot:#ffbc70;--btn:#172e41;--on:#071523;--shade:#081b2d}
+[data-look="meadow"]{color-scheme:light;--bg:#eef5f6;--card:white;--tile:#fbfefe;--edge:#c4d9df;--ink:#102e42;--soft:#466579;--accent:#006d78;--hot:#b84509;--btn:#e5f2f3;--on:white;--shade:#e2f6ff}
+[data-look="ember"]{--bg:#1b111e;--card:#2b1b2b;--tile:#352032;--edge:#573448;--ink:#fff4e9;--soft:#e2bdc8;--accent:#ffb287;--hot:#ff81b1;--btn:#432638;--shade:#27132e}
+[data-look="aurora"]{--bg:#0d1024;--card:#191933;--tile:#20203f;--edge:#373760;--ink:#f6f5ff;--soft:#c1c0e7;--accent:#82efce;--hot:#f9a9da;--btn:#29254a;--shade:#111330}
+[data-look="lunar"]{--bg:#0b0c0e;--card:#17191c;--tile:#1c1f22;--edge:#393d43;--ink:#fbfbfc;--soft:#bbbfc6;--accent:#f7d072;--hot:#ff8f77;--btn:#24272c;--shade:#101217}
+body{color:var(--ink);background:var(--bg)}
+section,aside,dialog{background:var(--card);border-color:var(--edge)}
+.stats div{background:var(--tile);border-color:var(--edge)}
+#brief,.totals div{border-left-color:var(--accent)}
+button{background:var(--btn);border-color:var(--edge)}
+button:hover{background:color-mix(in srgb,var(--accent) 12%,var(--btn))}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+a,.accent,h1 span,.day summary:hover,#outdoors strong,#stormSlot #electric strong{color:var(--accent)}
+#reading,#brief p,#outdoors p,details p{color:var(--ink)}
+small,footer,.muted,#archive p,.sky p,.sky .row span:first-child,.level span{color:var(--soft)}
+.hour,.day,.sky .row,#airpair>div+div{border-color:var(--edge)}
+#archive button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+#pick{accent-color:var(--accent)}
+#alerts.warn a,#alerts.warn p,#storm{color:#fff2d5}
+#alerts.warn a{text-decoration:underline}
+#hero:after{background:linear-gradient(90deg,var(--shade) 1%,color-mix(in srgb,var(--shade) 83%,transparent) 19%,transparent 67%)}
+#hero{background:var(--shade);color:white}
+#hero a{color:#c4f6ff}
+#land{background:none}
+[data-look="meadow"] #hero,[data-look="meadow"] #hero :is(.label,#source,a){color:#0c3449}
+[data-look="meadow"] #hero:after{background:linear-gradient(90deg,#eafaff 0%,#eafaffed 21%,transparent 67%)}
+[data-look="meadow"] :is(.hour,.day) svg{filter:drop-shadow(0 1px 1px #22558066)}
+[data-look="meadow"] :is(.hour,.day) svg path[fill="#d5e5f5"]{fill:#8eaec6}
+[data-look="meadow"] .level span:before{background:#9c4c10}
+[data-look="lunar"] :is(section,aside,.stats div){border-radius:9px}
+[data-look="lunar"] :is(.stats b,#clock,.hour b){font-family:ui-monospace,Consolas,monospace}
+#openLooks{display:flex;align-items:center;gap:7px}
+#openLooks i{width:14px;height:14px;display:inline-block;background:linear-gradient(135deg,var(--accent) 49%,var(--hot) 50%);border-radius:50%}
+#looks{width:min(625px,94vw);max-height:90dvh;border:1px solid var(--edge);border-radius:22px;color:var(--ink);padding:22px;box-shadow:0 24px 90px #0007}
+#looks::backdrop{background:#020918aa;backdrop-filter:blur(6px)}
+#looks h2{font-size:22px}
+#looks p{font-size:14px;color:var(--soft);margin:5px 0 16px}
+#choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#choices button{padding:4px;text-align:left;border-radius:14px;overflow:hidden;border:2px solid var(--edge);background:var(--tile)}
+#choices button:hover,#choices button[aria-pressed=true]{border-color:var(--accent)}
+#choices button[aria-pressed=true] b:after{content:'✓';float:right;color:var(--accent)}
+#choices b{display:block;padding:8px}
+#choices svg{border-radius:9px;width:100%;height:93px;display:block}
+#closeLooks{padding:4px 12px;font-size:21px}
+#looks small{display:block;margin-top:16px}
+#land .drift{animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(-29px)}}
+@media(prefers-reduced-motion:reduce){#land .drift{animation:none}}
+@media(max-width:720px){
+ #clock{display:none}
+ header,header>.row{gap:6px}
+ header button{font-size:13px;padding:8px 10px}
+ #hero:after{background:linear-gradient(90deg,var(--shade),transparent 90%),linear-gradient(transparent 38%,var(--shade) 100%)}
+ [data-look="meadow"] #hero:after{background:linear-gradient(90deg,#eafaffef,transparent 90%),linear-gradient(transparent 38%,#eafaff 100%)}
+ #looks{padding:15px}#choices{gap:8px}#choices svg{height:74px}#choices b{padding:7px 3px;font-size:13px}
+}
+@media(max-width:385px){header h1{font-size:19px}header button{padding:8px}#openLooks i{display:none}}
+@media(max-width:340px){header{flex-wrap:wrap}#choices{grid-template-columns:1fr}}
+#alerts:not(.warn) .accent{color:#47daa5}
+[data-look="meadow"] #alerts:not(.warn) .accent{color:#067552}
+[data-look="ember"] .label,[data-look="lunar"] .label,[data-look="aurora"] .label{color:var(--accent)}
+#hero #source{color:#e6edf7}
+[data-look="meadow"] #hero #source{color:#0c3449}
+[data-look="meadow"] #stormSlot #electric strong{color:var(--accent)}
+#hero #condition{max-width:65%}
+@media(max-width:480px){#hero #condition{max-width:90%}}
+</style>
+
+<link rel="icon" href="/assets/v-shield-64.png"></head><body><main>
+<header><h1>Echo<span>Weather</span></h1><div class="row"><span id="clock"></span><button id="openLooks" aria-haspopup="dialog" aria-controls="looks"><i aria-hidden="true"></i>Theme</button><button id="refresh">↻ Refresh</button></div></header><dialog id="looks" aria-labelledby="looksTitle"><div class="row"><h2 id="looksTitle">Choose a theme</h2><button id="closeLooks" aria-label="Close theme picker">×</button></div><p>Automatic switches between Bluegrass and Echo Classic at sunrise and sunset in Erlanger.</p><div id="choices"></div><small id="saveNote">Your choice is saved in this browser.</small></dialog>
+
 <aside id="alerts" aria-live="polite">Checking local alerts…</aside>
 <div id="storm" hidden><h2>Storm mode · Active NWS warning</h2><p id="stormReason"></p></div><div id="stormSlot"></div><section id="hero"><div id="land" aria-hidden="true"></div><div class="label">Erlanger, KY · 41018</div><div id="temperature">—</div><div id="condition">Getting conditions…</div><p id="feel"></p><small id="source">Cincinnati / Northern Kentucky International Airport · KCVG</small></section>
 <div class="stats" id="stats"></div>
@@ -97,7 +167,7 @@
 const el=id=>document.getElementById(id), zone='America/New_York', fmt=(date,opts)=>new Date(date).toLocaleString('en-US',{timeZone:zone,...opts}), time=d=>fmt(d,{hour:'numeric',minute:'2-digit'}), date=d=>fmt(d,{month:'short',day:'numeric'}), stamp=d=>date(d)+' · '+time(d)+' ET'
 function clock(){el('clock').textContent=stamp(Date.now())}
 clock();setInterval(clock,15000)
-function landscape(day){
+function tower(day){
 let lights=Array.from({length:96},(_,i)=>'<circle cx="'+(i*73%999)+'" cy="'+(243+i*27%44)+'" r="1.3" fill="'+(i%3?'#ffce8b':'#95edff')+'"/>').join('')
 el('land').innerHTML=`<svg viewBox="0 0 1000 300" preserveAspectRatio="xMaxYMid slice"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${day?'#156698':'#10223f'}"/><stop offset=".63" stop-color="${day?'#68bed5':'#40578a'}"/><stop offset="1" stop-color="#ffa270"/></linearGradient><radialGradient id="glow"><stop stop-color="#fff4c9" stop-opacity=".55"/><stop offset="1" stop-color="#fff4c9" stop-opacity="0"/></radialGradient></defs>
 <rect width="1000" height="300" fill="url(#sky)"/><circle cx="886" cy="88" r="110" fill="url(#glow)"/><circle cx="886" cy="88" r="32" fill="${day?'#ffe298':'#e2f2ff'}"/>
@@ -180,7 +250,7 @@ function chart(reset=false){
  if(reset)selected=days-1
  slider.value=selected
  for(const b of document.querySelectorAll('#archive button'))b.setAttribute('aria-pressed',b.dataset.days==days||b.dataset.type===metric)
- el('key').innerHTML=metric==='rain'?'Inches · T = trace':'<span style="color:#ffbc70">● High</span> &nbsp; <span class="accent">● Low</span> · °F'
+ el('key').innerHTML=metric==='rain'?'Inches · T = trace':'<span style="color:var(--hot)">● High</span> &nbsp; <span class="accent">● Low</span> · °F'
  const csv=['Date,High_F,Low_F,Precip_in (T = trace)',...series.map(r=>[r.d,r.hi,r.lo,r.rain===.0001?'T':r.rain].join(','))].join('\r\n')
  el('csv').href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv)
  el('csv').download='EchoWeather-CVG-'+series[0].d+'-to-'+series.at(-1).d+'.csv'
@@ -193,22 +263,22 @@ function draw(){
  const min=rain||!values.length?0:Math.floor(Math.min(...values)/10)*10-5
  const max=rain?Math.max(.04,Math.ceil(Math.max(0,...values)*25)/25):Math.max(min+20,Math.ceil(Math.max(...values)/10)*10+5)
  const y=v=>178-160*(v-min)/(max-min)
- let s='<g font-family="system-ui" font-size="11" fill="#a4b9cc">'
+ let s='<g font-family="system-ui" font-size="11" fill="var(--soft)">'
  for(let i=0;i<=4;i++){
  const v=min+(max-min)*i/4
- s+='<path stroke="#273e50" d="M42 '+y(v)+'H'+w+'"/><text x="35" y="'+(y(v)+4)+'" text-anchor="end">'+(rain?v.toFixed(2):+v.toFixed(1)+'°')+'</text>'
+ s+='<path stroke="var(--edge)" d="M42 '+y(v)+'H'+w+'"/><text x="35" y="'+(y(v)+4)+'" text-anchor="end">'+(rain?v.toFixed(2):+v.toFixed(1)+'°')+'</text>'
  }
- s+='<rect x="'+(x(selected)-Math.max(2,step*.48))+'" y="8" width="'+Math.max(4,step*.96)+'" height="172" rx="3" fill="#65e7ec" opacity=".12"/>'
+ s+='<rect x="'+(x(selected)-Math.max(2,step*.48))+'" y="8" width="'+Math.max(4,step*.96)+'" height="172" rx="3" fill="var(--accent)" opacity=".12"/>'
  series.forEach((r,i)=>{
  const a=x(i),b=Math.min(step*.68,36)
  if(rain&&r.rain!=null){
  const h=Math.max(r.rain>0?3:1,178-y(r.rain))
- s+='<rect x="'+(a-b/2)+'" y="'+(178-h)+'" width="'+b+'" height="'+h+'" rx="'+Math.min(4,b/3,h/2)+'" fill="'+(selected===i?'#c6ffff':'#58cddf')+'"/>'
+ s+='<rect x="'+(a-b/2)+'" y="'+(178-h)+'" width="'+b+'" height="'+h+'" rx="'+Math.min(4,b/3,h/2)+'" fill="'+(selected===i?'var(--ink)':'var(--accent)')+'"/>'
  if(r.rain===.0001&&step>12)s+='<text x="'+a+'" y="170" text-anchor="middle">T</text>'
  }else if(rain||r.hi==null||r.lo==null)s+='<text x="'+a+'" y="167" text-anchor="middle">–</text>'
  if(!i||i===days-1||(i%Math.ceil(days/(w<500?3:7))===0&&days-i>Math.ceil(days/(w<500?3:7))*.65))s+='<text x="'+a+'" y="202" text-anchor="'+(!i?'start':i===days-1?'end':'middle')+'">'+dayName(r.d)+'</text>'
  })
- if(!rain)for(const [k,color] of [['hi','#ffbc70'],['lo','#64e7ec']]){
+ if(!rain)for(const [k,color] of [['hi','var(--hot)'],['lo','var(--accent)']]){
  let path=''
  series.forEach((r,i)=>{if(r[k]!=null){path+=(series[i-1]?.[k]!=null?'L':'M')+x(i)+' '+y(r[k]);s+='<circle cx="'+x(i)+'" cy="'+y(r[k])+'" r="'+(selected===i?4:days>30?1.4:2.6)+'" fill="'+color+'"/>'}})
  s+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2"/>'
@@ -278,6 +348,7 @@ async function sky(today){
  const sun=k=>minutes(data.sundata,k),moon=k=>minutes(data.moondata,k)
  const clockLabel=n=>n==null?'—':(Math.floor(n/60)%12||12)+':'+String(n%60).padStart(2,'0')+(n>=720?' PM':' AM')
  const duration=sun('Set')-sun('Rise')
+ if(duration>0){solar={date:today,rise:sun('Rise'),set:sun('Set')};if(chosen==='auto')paintLook()}
  el('sun').innerHTML='<div class="skyline"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" stroke="#ffbf6133" fill="#ffbf6110"/><circle cx="40" cy="40" r="21" fill="#ffbf61"/><path stroke="#ffbf61" stroke-width="3" d="M40 7v8M40 65v8M7 40h8M65 40h8M17 17l6 6M57 57l6 6M17 63l6-6M57 23l6-6"/></svg><div><strong>'+Math.floor(duration/60)+'h '+duration%60+'m of daylight</strong><small>'+dayName(today)+' · Eastern time</small></div></div>'+['Rise','Set','Begin Civil Twilight','End Civil Twilight'].map((key,i)=>skyRow(['Sunrise','Sunset','Civil dawn','Civil dusk'][i],clockLabel(sun(key)))).join('')
  const light=parseFloat(data.fracillum)/100,side=/waning|last/i.test(data.curphase)?0:1
  const moonShape='<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="#223b58" stroke="#516985"/><path fill="#e6f1ff" d="M40 5 A35 35 0 0 '+side+' 40 75 A'+Math.abs(35-70*light)+' 35 0 0 '+(light>.5?side:1-side)+' 40 5"/></svg>'
@@ -434,5 +505,86 @@ await Promise.all([outdoor(force),extras(force),feed('stations/KCVG/observations
 el('refresh').disabled=false
 el('refresh').textContent='↻ Refresh'
 }
+const names={classic:'Echo Classic',meadow:'Bluegrass',ember:'River Sunset',aurora:'Aurora',lunar:'Moonlight',auto:'Automatic'}
+let chosen='classic',isDay=false,solar=null
+try{const stored=localStorage.getItem('echo-weather-theme');if(Object.hasOwn(names,stored))chosen=stored}catch{}
+const repeatArt=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+function artwork(style,mini=false){
+ const id=(mini?'preview':'main')+style
+ const sky={classic:['#10223f','#40578a','#ffa270'],meadow:['#4599e0','#afe7f5','#fff5d7'],ember:['#492862','#e06679','#ffbd62'],aurora:['#080e34','#423578','#b880d5'],lunar:['#080b12','#202635','#616676'],auto:['#5baee0','#fff1cd','#527d84']}[style]
+ const stars=repeatArt(115,i=>`<circle cx="${320+i*251%680}" cy="${i*i*41%190}" r="${[.5,.8,1,1.4][i%4]}" opacity="${.3+i%6/10}" fill="white"/>`)
+ const base=`<svg aria-hidden="true" viewBox="${mini?'495 0 505 300':'0 0 1000 300'}" preserveAspectRatio="xMaxYMid slice"><defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset=".5" stop-color="${sky[1]}"/><stop offset=".79" stop-color="${sky[2]}"/></linearGradient><radialGradient id="${id}halo"><stop stop-color="#fff1b0" stop-opacity=".65"/><stop offset="1" stop-color="#fff1b0" stop-opacity="0"/></radialGradient></defs><rect width="1000" height="300" fill="url(#${id})"/>`
+ const sun=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r*2.6}" fill="url(#${id}halo)"/><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`
+ let art=''
+ if(style==='meadow'){
+ art=sun(894,81,37,'#fff5b8')+`<g class="drift" fill="#fff" opacity=".78"><path d="M388 105q5-22 48-24q29-50 87-17q44-4 56 26q53 0 68 15ZM682 127q9-13 39-15q29-35 64-3q33-4 44 11l65 7ZM923 64q14-9 33-9q20-21 39-9l48 18Z"/></g>
+ <path fill="#76afad" d="M0 191Q200 88 493 174T860 157T1050 160V300H0"/>
+ <path fill="#468f83" d="M0 201Q352 129 683 184T1020 148V300H0"/>
+ <path fill="#94c763" d="M0 200Q290 298 680 210T1100 202V300H0"/>
+ <path fill="#589652" d="M0 170Q430 132 860 238L1010 215V300H0"/>
+ <g transform="translate(801 142)"><path fill="#973f38" d="M0 33L23 9L48 33V62H0Z"/><path fill="#be5242" d="M48 33H94V62H48Z"/><path fill="#344557" d="M-5 33L21 5H69L99 33H46L23 13L4 33Z"/><path fill="#fff4d0" d="M11 62V38H35V62H31V42H15V62ZM19 24H27V32H19Z"/><path fill="#532f32" d="M15 42H31V62H15Z"/></g>
+ ${repeatArt(12,i=>`<path transform="translate(${i<8?570+i*29:910+(i-8)*29} ${201+i*7%12})" d="M0 0V-51Q-20-10 0-8Q23-10 0-51" fill="#276449" stroke="#276449" stroke-width="3"/>`)}
+ <path fill="#286451" d="M0 285Q456 195 743 258Q872 281 1000 215V300H0"/>
+ <g fill="none" stroke="#e8edcc" stroke-width="4"><path d="M686 260Q893 250 1000 195M686 269Q893 259 1000 204"/>${repeatArt(12,i=>`<path d="M${696+i*28} ${255-i*1.25-i*i*.45}v22"/>`)}</g>`
+ }else if(style==='ember'){
+ art=sun(864,133,58,'#ffe499')+`<path d="M322 121L610 111L764 121ZM769 144L940 136L1020 144Z" fill="#ffc499" opacity=".65"/>
+ <path fill="#8f4961" d="M0 197Q393 99 690 183T1000 165V300H0"/>
+ ${repeatArt(39,i=>{const x=277+i*19,h=24+(i*31%53)+(i===19?53:0);return `<rect x="${x}" y="${224-h}" width="18" height="${h}" fill="${i%3?'#4c2c51':'#67365b'}"/><path d="M${x+4} ${232-h}h3m4 0h3m-10 7h3" stroke="#ffbc83" stroke-width="3"/>`})}
+ <path fill="#4a2b50" d="M0 219H1000V300H0"/>${repeatArt(74,i=>`<path stroke="${i%3?'#f28886':'#fcbd80'}" opacity=".68" stroke-width="${i%3+1}" d="M${806+i*43%106} ${225+i}h${12+i*13%56}"/>`)}
+ <g stroke="#271e39" fill="none"><path stroke-width="4" d="M420 194Q632 202 724 95Q836 232 945 95Q980 147 1050 155"/><path stroke-width="12" d="M724 85V248M945 85V248"/><path d="M400 189H1010" stroke-width="10"/>${repeatArt(21,i=>`<path stroke-width="2" d="M${735+i*10} ${95+137*(1-((i-10)/11)**2)/2}V190"/>`)}</g>
+ <path fill="#15162d" d="M0 212Q606 216 790 300H0M1000 210L890 300H1000"/>`
+ }else if(style==='aurora'){
+ art=stars+`<defs><linearGradient id="${id}a" x2=".2" y2="1"><stop stop-color="#62ffcc" stop-opacity="0"/><stop offset=".78" stop-color="#6bffcd" stop-opacity=".65"/><stop offset="1" stop-color="#6de4fe" stop-opacity=".04"/></linearGradient></defs>
+ <g class="drift">${repeatArt(204,i=>{const x=310+i*4,y=125+35*Math.sin(i/18)+16*Math.cos(i/11);return `<path fill="url(#${id}a)" opacity="${.53+i*11%47/100}" d="M${x} ${y-155}l-53 155h5l53-155Z"/>`})}</g>
+ <path fill="#514781" d="M300 234L606 147L650 183L743 111L852 207L950 135L1000 179V300H300"/>
+ <path fill="#b2b9ed" d="M681 159L743 111L813 173L750 139L740 154L728 137Z"/>
+ <path fill="#252858" d="M0 229L584 163L722 202L820 149L990 203L1000 177V300H0"/>
+ <path fill="#384777" d="M0 218H1000V300H0"/>${repeatArt(50,i=>`<path d="M${581+i*139%390} ${220+i*11%80}h${i%24+16}" stroke="#75efdd" opacity=".26"/>`)}
+ ${repeatArt(85,i=>{const x=241+i*9,h=(x>711&&x<890)?0:21+i*29%85;return `<path fill="#0c1731" transform="translate(${x} ${258+22*Math.cos(i/8)}) scale(${h/80})" d="M0-80L-12-48H-6L-19-23H-10L-23 0H23L11-23H19L6-48H12Z"/>`})}<path fill="#0c1731" d="M0 217L630 239L801 300H0M1000 218L840 300H1000"/>`
+ }else if(style==='lunar'){
+ art=stars+sun(872,99,64,'#eae8dd')+`<g fill="#a9a9a6" opacity=".38">${repeatArt(21,i=>`<circle cx="${872+46*Math.sin(i*48)*Math.cos(i*3)}" cy="${99+43*Math.cos(i*48)}" r="${3+i*13%10}"/>`)}</g>
+ <path fill="#303440" d="M0 285L630 151L726 207L803 147L912 225L1000 169V300H0"/>
+ <path fill="#1a1d25" d="M0 212L630 234L795 174L921 224L1000 185V300H0"/>
+ <g transform="translate(715 159)"><path fill="#b4b8c4" d="M-49 0A49 49 0 0 1 49 0Z"/><path fill="#343a4b" d="M-15 0Q-10-37 9-49L21-45Q3-22 6 0Z"/><path stroke="#191c24" stroke-width="11" d="M1-22L37-66"/><path fill="#101318" d="M-57 0H57V80H-57Z"/><path stroke="#ffcf74" stroke-width="6" stroke-dasharray="7 8" d="M-48 16H49"/></g>
+ <path fill="#0b0c0f" d="M0 220Q680 171 847 238L1000 208V300H0"/>`
+ }else if(style==='auto'){
+ art=sun(625,133,52,'#fff0be')+'<path fill="#192850" d="M758 0H1000V300H695Z"/>'+stars+sun(873,130,48,'#d5e5ff')+'<path d="M440 207L700 177L1000 225V300H440" fill="#274b54"/>'
+ }else{
+ art=stars+sun(886,88,32,'#e2f2ff')+'<path fill="#193553" d="M0 240Q420 134 600 220T1000 201V300H0"/><path d="M710 287L740 55L770 287M740 55V34M726 165L763 244H716L755 165Z" fill="none" stroke="#071a30" stroke-width="8"/><circle cx="740" cy="34" r="6" fill="#ff766d"/>'
+ }
+ return base+art+'</svg>'
+}
+function activeLook(){
+ if(chosen!=='auto')return chosen
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:zone,hourCycle:'h23',hour:'numeric',minute:'numeric'}).formatToParts(Date.now())
+ const minute=+parts.find(p=>p.type==='hour').value*60+Number(parts.find(p=>p.type==='minute').value)
+ const daylight=solar?.date===localDay()?minute>=solar.rise&&minute<solar.set:isDay
+ return daylight?'meadow':'classic'
+}
+function paintLook(){
+ const look=activeLook()
+ document.documentElement.dataset.look=look
+ if(look!=='classic'&&el('land').dataset.scene!==look)el('land').innerHTML=artwork(look)
+ el('land').dataset.scene=look
+ if(look==='classic')tower(chosen==='auto'?false:isDay)
+ el('openLooks').title='Theme · '+names[chosen]
+ for(const b of el('choices').children)b.setAttribute('aria-pressed',b.dataset.theme===chosen)
+}
+function landscape(day){isDay=day;paintLook()}
+el('choices').innerHTML=Object.entries(names).map(([k,v])=>'<button data-theme="'+k+'">'+artwork(k,true)+'<b>'+v+'</b></button>').join('')
+el('openLooks').onclick=()=>{el('looks').showModal();el('choices').querySelector('[aria-pressed=true]').focus()}
+el('closeLooks').onclick=()=>el('looks').close()
+el('looks').onclick=e=>{
+ if(e.target===el('looks')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}
+ const button=e.target.closest('button[data-theme]')
+ if(!button)return
+ chosen=button.dataset.theme
+ try{localStorage.setItem('echo-weather-theme',chosen)}catch{el('saveNote').textContent='Storage unavailable. Your choice lasts until this page reloads.'}
+ paintLook();el('looks').close()
+}
+window.addEventListener('storage',e=>{if(e.key==='echo-weather-theme'&&Object.hasOwn(names,e.newValue)){chosen=e.newValue;paintLook()}})
+setInterval(()=>{if(chosen==='auto'&&activeLook()!==document.documentElement.dataset.look)paintLook()},30000)
+
+
 landscape(false);el('refresh').onclick=()=>refresh(true);refresh();setInterval(refresh,300000)
 </script></body></html>
