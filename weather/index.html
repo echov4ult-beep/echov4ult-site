@@ -126,11 +126,37 @@ small,footer,.muted,#archive p,.sky p,.sky .row span:first-child,.level span{col
 @media(max-width:480px){#hero #condition{max-width:90%}}
 </style>
 
-<link rel="icon" href="/assets/v-shield-64.png"></head><body><main>
-<header><h1>Echo<span>Weather</span></h1><div class="row"><span id="clock"></span><button id="openLooks" aria-haspopup="dialog" aria-controls="looks"><i aria-hidden="true"></i>Theme</button><button id="refresh">↻ Refresh</button></div></header><dialog id="looks" aria-labelledby="looksTitle"><div class="row"><h2 id="looksTitle">Choose a theme</h2><button id="closeLooks" aria-label="Close theme picker">×</button></div><p>Automatic switches between Bluegrass and Echo Classic at sunrise and sunset in Erlanger.</p><div id="choices"></div><small id="saveNote">Your choice is saved in this browser.</small></dialog>
+<link rel="icon" href="/assets/v-shield-64.png"><style>
+#weatherFX,#demoFX{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#weatherFX{z-index:-1}
+#land{transition:filter 1.6s}
+#hero[data-clouds="dense"] #land{filter:saturate(.59) brightness(.78)}
+#hero[data-clouds="storm"] #land{filter:saturate(.45) brightness(.53)}
+#hero[data-clouds="mist"] #land{filter:saturate(.5) contrast(.75)}
+html[data-still] #land .drift,html[data-still] #sampleLand .drift{animation:none}
+html[data-still] #land{transition:none}
+.effects{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:13px;margin-top:14px;border-top:1px solid var(--edge);font-size:14px}
+.effects label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.effects input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+#demo{width:min(640px,94vw);padding:20px;border-radius:20px;max-height:92dvh;border:1px solid var(--edge)}
+#demo::backdrop{background:#020918c9}
+#sample{position:relative;border-radius:14px;overflow:hidden;background:#182744;height:clamp(175px,30vh,256px);margin:16px 0}
+#sampleLand,#sampleLand svg{width:100%;height:100%;display:block}
+#sampleLand{position:absolute;inset:0}
+#sample:after{content:"PREVIEW";position:absolute;bottom:12px;left:12px;padding:5px 10px;border-radius:6px;font:600 11px system-ui;letter-spacing:1.6px;color:white;background:#071525db}
+#samples{display:flex;flex-wrap:wrap;gap:7px}
+#samples button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+#demo small{display:block;margin-top:14px}
+#demoClose{font-size:20px;padding:4px 11px}
+@media(prefers-reduced-motion:reduce){#land{transition:none}}
+</style>
+</head><body><main>
+<header><h1>Echo<span>Weather</span></h1><div class="row"><span id="clock"></span><button id="openLooks" aria-haspopup="dialog" aria-controls="looks"><i aria-hidden="true"></i>Theme</button><button id="refresh">↻ Refresh</button></div></header><dialog id="looks" aria-labelledby="looksTitle"><div class="row"><h2 id="looksTitle">Choose a theme</h2><button id="closeLooks" aria-label="Close theme picker">×</button></div><p>Automatic switches between Bluegrass and Echo Classic at sunrise and sunset in Erlanger.</p><div id="choices"></div><div class="effects"><label><input id="animateSky" type="checkbox">Animate weather</label><button id="demoOpen" aria-haspopup="dialog">Preview effects</button></div>
+<small id="saveNote">Your choice is saved in this browser.</small></dialog><dialog id="demo" aria-labelledby="demoTitle"><div class="row"><h2 id="demoTitle">Weather preview</h2><button id="demoClose" aria-label="Close preview">×</button></div><div id="sample" aria-hidden="true"><div id="sampleLand"></div><canvas id="demoFX"></canvas></div><div id="samples"></div><small id="demoInfo"></small></dialog>
+
 
 <aside id="alerts" aria-live="polite">Checking local alerts…</aside>
-<div id="storm" hidden><h2>Storm mode · Active NWS warning</h2><p id="stormReason"></p></div><div id="stormSlot"></div><section id="hero"><div id="land" aria-hidden="true"></div><div class="label">Erlanger, KY · 41018</div><div id="temperature">—</div><div id="condition">Getting conditions…</div><p id="feel"></p><small id="source">Cincinnati / Northern Kentucky International Airport · KCVG</small></section>
+<div id="storm" hidden><h2>Storm mode · Active NWS warning</h2><p id="stormReason"></p></div><div id="stormSlot"></div><section id="hero"><div id="land" aria-hidden="true"></div><canvas id="weatherFX" aria-hidden="true"></canvas><div class="label">Erlanger, KY · 41018</div><div id="temperature">—</div><div id="condition">Getting conditions…</div><p id="feel"></p><small id="source">Cincinnati / Northern Kentucky International Airport · KCVG</small></section>
 <div class="stats" id="stats"></div>
 <section id="brief"><div class="row"><h2>Daily briefing</h2><a href="#outdoors">Outdoor conditions ↓</a></div><div id="summaryText">Loading the local outlook…</div></section>
 <section><div class="row"><h2>Hourly forecast</h2><small>24 hours · Precipitation chance</small></div><div id="hours" class="scroll">Loading forecast…</div></section>
@@ -183,6 +209,7 @@ return `<svg viewBox="0 0 44 44" role="img" aria-label="${esc(s).replaceAll('"',
 }
 const round=(v,f=x=>x,unit='')=>Number.isFinite(v)?Math.round(f(v))+unit:'—', temp=v=>round(v,x=>x*1.8+32,'°F')
 function current(o){
+syncSky(o)
 const v=k=>o[k]?.value,deg=v('windDirection'),dir=deg==null?'':['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8]
 el('temperature').textContent=temp(v('temperature'))
 el('condition').textContent=o.textDescription||'CVG observation'
@@ -225,6 +252,7 @@ const opened=Array.from(el(id).querySelectorAll('details[open]'),d=>d.querySelec
 render(data)
 for(const d of el(id).querySelectorAll('details'))d.open=d.open||opened.includes(d.querySelector('summary').textContent)
 }catch{
+if(id==='condition')syncSky(null)
 if(id==='condition')for(const k of ['temperature','stats','feel','source'])el(k).textContent=''
 if(id==='alerts'){el(id).className='warn';if(!el('storm').hidden){el('storm').querySelector('h2').textContent='Storm mode · Alert status unknown';el('stormReason').textContent='Check the National Weather Service.'}}
 if(id==='days')el('summaryText').textContent='Briefing unavailable.'
@@ -567,6 +595,7 @@ function paintLook(){
  if(look!=='classic'&&el('land').dataset.scene!==look)el('land').innerHTML=artwork(look)
  el('land').dataset.scene=look
  if(look==='classic')tower(chosen==='auto'?false:isDay)
+ liveSky.restart()
  el('openLooks').title='Theme · '+names[chosen]
  for(const b of el('choices').children)b.setAttribute('aria-pressed',b.dataset.theme===chosen)
 }
@@ -585,6 +614,224 @@ el('looks').onclick=e=>{
 window.addEventListener('storage',e=>{if(e.key==='echo-weather-theme'&&Object.hasOwn(names,e.newValue)){chosen=e.newValue;paintLook()}})
 setInterval(()=>{if(chosen==='auto'&&activeLook()!==document.documentElement.dataset.look)paintLook()},30000)
 
+
+/* Observed conditions only. Preview examples never change the station reading. */
+function observedSky(o){
+ if(!o||!Number.isFinite(Date.parse(o.timestamp))||Math.abs(Date.now()-Date.parse(o.timestamp))>5400000)return null
+ const wx=(o.presentWeather||[]).filter(w=>!w.inVicinity)
+ const words=[o.textDescription,...wx.flatMap(w=>[w.weather,w.modifier,w.intensity])].join(' ').toLowerCase().replaceAll('_',' ')
+ const cover=(o.cloudLayers||[]).map(c=>c.amount)
+ const thunder=/thunder|lightning/.test(words)
+ const rain=/rain|drizzle/.test(words)||(/shower/.test(words)&&!/snow|flurr|sleet|ice pellet|hail/.test(words))
+ const snow=/snow|flurr|blizzard|ice crystals/.test(words)
+ const ice=/sleet|ice pellets|hail|freezing rain|freezing drizzle/.test(words)
+ const mist=/fog|mist|haze|smoke|dust/.test(words)
+ const dense=thunder||rain||snow||ice||/overcast|mostly cloudy|^cloudy|broken/.test(words)||cover.some(v=>v==='OVC'||v==='BKN')
+ const partial=/partly|mostly sunny|mostly clear|few|scattered/.test(words)||cover.some(v=>v==='SCT'||v==='FEW')
+ const wind=Math.min(85,Math.max(0,o.windSpeed?.value||0))
+ const drift=-Math.sin((o.windDirection?.value??270)*Math.PI/180)*wind
+ return {thunder,rain,snow,ice,mist,dense,partial,wind,drift,intensity:/heavy|blizzard/.test(words)?1.7:/light|drizzle|flurr/.test(words)?.55:1,
+  mode:thunder?'storm':mist?'mist':dense?'dense':partial?'partial':'clear'}
+}
+const motionPref=matchMedia('(prefers-reduced-motion: reduce)')
+let allowMotion=!motionPref.matches,liveObservation=null
+try{if(localStorage.getItem('echo-motion')==='off')allowMotion=false}catch{}
+const wrap=(x,n)=>((x%n)+n)%n
+let wxSeed=1593
+function randomSky(){wxSeed=wxSeed*16807%2147483647;return wxSeed/2147483647}
+const drops=Array.from({length:750},()=>[randomSky(),randomSky(),randomSky(),randomSky()*6.28])
+// Seamless layered noise textures. Only the scrolling offset changes between frames.
+function cloudSheet(seed,partial){
+ const width=768,height=150,layer=document.createElement('canvas')
+ layer.width=width;layer.height=height
+ const ctx=layer.getContext('2d'),img=ctx.createImageData(width,height)
+ const grid=Float32Array.from({length:65536},randomSky)
+ function value(x,y,period){
+  const i=Math.floor(x),j=Math.floor(y),p=x-i,q=y-j,u=p*p*(3-2*p),v=q*q*(3-2*q)
+  const a=i%period,b=(i+1)%period,l=(j%255)*256
+  return (grid[l+a]*(1-u)+grid[l+b]*u)*(1-v)+(grid[l+a+256]*(1-u)+grid[l+b+256]*u)*v
+ }
+ const field=new Float32Array(width*height)
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  let acc=0
+  for(let f=1;f<=32;f*=2)acc+=value(x/width*6*f,(y/height*2.2+seed)*f,6*f)*Math.pow(f,-.87)
+  field[y*width+x]=acc
+ }
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const i=y*width+x,h=y/height,n=field[i],gradient=n-field[Math.max(0,i-3*width)]
+  const light=partial?197+42*n-80*h:92+65*n-60*h
+  const tone=light+gradient*108
+  img.data[i*4]=tone-12;img.data[i*4+1]=tone+3;img.data[i*4+2]=tone+20
+  const coverage=partial?n-.94-Math.abs(h-.45)*.51:n+.33-h*1.47
+  img.data[i*4+3]=Math.min(1,Math.max(0,coverage*3.3))*Math.min(1,(1-h)*6,seed===2?h*4:seed===1?h*8:1)*252
+ }
+ ctx.putImageData(img,0,0);return layer
+}
+const textures=new Map()
+function sheet(i,thin){
+ const id=i+':'+thin
+ if(!textures.has(id))textures.set(id,cloudSheet(i,thin))
+ return textures.get(id)
+}
+function weatherPainter(canvas){
+ const ctx=canvas.getContext('2d')
+ let weather=null,frame=0,visible=false,last=0,epoch=0,w=0,h=0
+ function resize(){
+  const r=canvas.getBoundingClientRect(),ratio=Math.min(2,devicePixelRatio||1)
+  w=r.width;h=r.height
+  if(!w||!h)return
+  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)
+  ctx.setTransform(ratio,0,0,ratio,0,0)
+  restart()
+ }
+ function bolt(t){
+  const cycle=Math.floor(t/10),phase=t%10
+  if(allowMotion&&phase>2.3)return
+  const glow=allowMotion?Math.sin(Math.PI*phase/2.3)**2:.62
+  const x=w*(.68+.21*Math.abs(Math.cos(cycle*7.4)))
+  const y=h*.23
+  ctx.save()
+  ctx.globalAlpha=glow
+  const light=ctx.createRadialGradient(x,y,0,x,y,h*.63)
+  light.addColorStop(0,'#e1e4ff99');light.addColorStop(.45,'#9895ff40');light.addColorStop(1,'#979fff00')
+  ctx.fillStyle=light;ctx.fillRect(0,0,w,h)
+  ctx.beginPath();ctx.moveTo(x,y)
+  let u=x,v=y
+  for(let i=0;i<17;i++){
+   const d=drops[(cycle*19+i)%drops.length]
+   u+=h*(d[0]-.54)*.086;v+=h*(.015+d[1]*.028)
+   ctx.lineTo(u,v)
+   if(i===5||i===10){
+    const sign=i===5?1:-1
+    ctx.lineTo(u+sign*14,v+5);ctx.lineTo(u+sign*12,v+13);ctx.lineTo(u+sign*29,v+25);ctx.moveTo(u,v)
+   }
+  }
+  ctx.shadowColor='#c9caff';ctx.shadowBlur=12;ctx.lineWidth=2;ctx.strokeStyle='#f2f4ff';ctx.stroke()
+  ctx.restore()
+ }
+ function paint(t){
+  ctx.clearRect(0,0,w,h)
+  if(!weather||!w||!h)return
+  const {thunder,rain,snow,ice,mist,dense,partial,wind,drift,intensity}=weather
+  const day=['meadow','ember'].includes(document.documentElement.dataset.look)||(document.documentElement.dataset.look==='classic'&&isDay&&chosen!=='auto')
+  const dx=Math.abs(drift)<3?3:drift*.85
+  ctx.save()
+  if(dense||partial){
+   const wash=ctx.createLinearGradient(0,0,0,h)
+   wash.addColorStop(0,thunder?'#10132be8':dense?(day?'#5c7898dd':'#1a2742ee'):'#5885b31a')
+   wash.addColorStop(1,thunder?'#26254f50':'#668baf00')
+   ctx.fillStyle=wash;ctx.fillRect(0,0,w,h)
+   for(let i=0;i<2;i++){
+    const span=Math.max(w,h*(i?3.4:4.8)),left=wrap(t*dx*(i?.89:.46)+i*218,span)-span
+    ctx.globalAlpha=(dense?(i?.73:.96):(i?.35:.59))*(day?1:.61)*(thunder?.66:1)
+    const cloud=sheet(i,!dense)
+    for(let x=left;x<w;x+=span)ctx.drawImage(cloud,Math.round(x),i?h*.014:-h*.12,Math.round(span),h*(i?.61:.85))
+   }
+   ctx.globalAlpha=1
+  }
+  if(thunder)bolt(t)
+  if(mist){
+   const fog=ctx.createLinearGradient(0,0,0,h)
+   fog.addColorStop(0,'#b2c4d161');fog.addColorStop(.69,'#dce5ebd6');fog.addColorStop(1,'#c4d3df44')
+   ctx.fillStyle=fog;ctx.fillRect(0,0,w,h)
+   const span=Math.max(w,h*4)
+   ctx.globalAlpha=.63
+   for(let i=0;i<3;i++){
+    const x=wrap((dx*.5+4)*t*(i+1)+i*143,span)
+    for(const left of [x-span,x])ctx.drawImage(sheet(2,false),Math.round(left),h*(.25+i*.17),Math.round(span),h*.4)
+   }
+   ctx.globalAlpha=1
+  }
+  if(rain||ice||snow){
+   const count=Math.min(drops.length,Math.ceil(w*h/1200*intensity*(snow?.72:1)))
+   for(let i=0;i<count;i++){
+    const [a,b,z,phase]=drops[i],flake=snow&&(!rain||i%2===0),pellet=ice&&!flake&&(!rain||i%3===0)
+    const speed=flake?23+z*58:pellet?240+z*170:330+z*411
+    const sideways=flake?dx*1.1:dx*3
+    const x=wrap(a*(w+60)+sideways*t+(flake?Math.sin(t*1.35+phase)*12+Math.sin(t*.44+phase)*20:0),w+60)-30
+    const y=wrap(b*(h+60)+speed*t,h+60)-30
+    ctx.globalAlpha=flake?.52+.45*z:.26+z*.47
+    if(flake||pellet){
+     ctx.beginPath();ctx.arc(x,y,.65+z*z*(flake?2.75:1.3),0,Math.PI*2)
+     ctx.fillStyle=flake?'#fff':'#ceeaff';ctx.fill()
+    }else{
+     ctx.strokeStyle=day?'#d8f5ff':'#b5ddff';ctx.lineWidth=.6+z*.98
+     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+sideways*.021,y+speed*.021);ctx.stroke()
+    }
+   }
+  }else if(wind>25&&!mist){
+   ctx.strokeStyle='#d7f3ff88';ctx.lineWidth=1.3
+   for(let i=0;i<11;i++){
+    const [a,b,z]=drops[i],x=wrap(a*w+t*(drift||wind)*4,w+130)-100,y=b*h
+    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+38,y+z*12,x+92,y-2);ctx.stroke()
+   }
+  }else if(!dense&&!partial&&!mist){
+   if(day){
+    const glow=ctx.createRadialGradient(w*.85,h*.22,0,w*.85,h*.22,h)
+    glow.addColorStop(0,'#ffeb9e66');glow.addColorStop(1,'#ffcb6600')
+    ctx.globalAlpha=.65+Math.sin(t*.55)*.25;ctx.fillStyle=glow;ctx.fillRect(0,0,w,h)
+   }else{
+    ctx.fillStyle='#fff'
+    for(let i=0;i<42;i++){const [a,b,z,p]=drops[i];ctx.globalAlpha=.5+.37*Math.sin(t*(.6+z)+p);ctx.beginPath();ctx.arc(w*a,h*b*.49,z+.35,0,7);ctx.fill()}
+   }
+  }
+  ctx.restore()
+ }
+ function tick(now){
+  if(now-last>=1000/30){paint((now-epoch)/1000);last=now}
+  frame=requestAnimationFrame(tick)
+ }
+ function restart(){
+  cancelAnimationFrame(frame)
+  paint(allowMotion?(performance.now()-epoch)/1000:1)
+  if(weather&&allowMotion&&visible&&!document.hidden&&w&&h)frame=requestAnimationFrame(tick)
+ }
+ new ResizeObserver(resize).observe(canvas)
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;restart()}).observe(canvas)
+ document.addEventListener('visibilitychange',restart)
+ return {set(next){if(JSON.stringify(weather)!==JSON.stringify(next))epoch=performance.now()-850;weather=next;restart()},restart}
+}
+const liveSky=weatherPainter(el('weatherFX')),sampleSky=weatherPainter(el('demoFX'))
+function syncSky(o){
+ liveObservation=o
+ const weather=observedSky(o)
+ el('hero').dataset.clouds=weather?.mode||'unknown'
+ liveSky.set(weather)
+}
+function motion(){
+ el('animateSky').checked=allowMotion
+ document.documentElement.toggleAttribute('data-still',!allowMotion)
+ el('demoInfo').textContent=(allowMotion?'Animated':'Still')+' examples only. The live banner follows the latest CVG airport observation.'
+ liveSky.restart();sampleSky.restart()
+}
+motion()
+el('animateSky').onchange=e=>{
+ allowMotion=e.target.checked
+ try{localStorage.setItem('echo-motion',allowMotion?'on':'off')}catch{}
+ motion()
+}
+motionPref.addEventListener('change',e=>{
+ if(e.matches)allowMotion=false
+ else try{allowMotion=localStorage.getItem('echo-motion')!=='off'}catch{allowMotion=true}
+ motion()
+})
+const examples=['Clear','Cloudy','Rain','Snow','Thunderstorm','Fog','Sleet','Windy']
+el('samples').innerHTML=examples.map(x=>'<button>'+x+'</button>').join('')
+function example(name){
+ const weather=observedSky({textDescription:name==='Thunderstorm'?'Thunderstorm Rain':name,timestamp:new Date().toISOString(),windSpeed:{value:name==='Windy'?42:16},windDirection:{value:255}})
+ el('sampleLand').style.filter=weather.thunder?'brightness(.52)':weather.dense?'brightness(.74)':'none'
+ sampleSky.set(weather)
+ for(const b of el('samples').children)b.setAttribute('aria-pressed',b.textContent===name)
+}
+el('samples').onclick=e=>{if(e.target.matches('button'))example(e.target.textContent)}
+el('demoOpen').onclick=()=>{
+ const scene=el('land').innerHTML
+ el('sampleLand').innerHTML=scene.replaceAll('id="','id="sample-').replaceAll('url(#','url(#sample-')
+ el('demo').showModal();example('Rain')
+}
+el('demoClose').onclick=()=>el('demo').close()
+el('demo').onclose=()=>sampleSky.set(null)
+setInterval(()=>{if(liveObservation&&!observedSky(liveObservation))syncSky(null)},30000)
 
 landscape(false);el('refresh').onclick=()=>refresh(true);refresh();setInterval(refresh,300000)
 </script></body></html>
