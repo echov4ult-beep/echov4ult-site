@@ -27,14 +27,54 @@
 #archive [hidden]{display:none}
 @media(max-width:650px){.totals{grid-template-columns:1fr 1fr}.totals strong{font-size:21px}.skyline strong{font-size:18px}#archive button{padding:7px 10px}.skyline svg{width:54px;height:54px}}
 </style>
+<style>
+#outdoors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+#outdoors section{margin:0;display:flex;flex-direction:column;gap:12px}
+#outdoors section>a{font-size:13px;margin-top:auto}
+#outdoors strong{display:block;font-size:25px;letter-spacing:-.6px;font-weight:580;color:#a2f4f3;margin-bottom:6px}
+#outdoors p,#brief p{font-size:15px;color:#cbdeef;margin:7px 0}
+#outdoors small{display:block;margin-top:7px}
+#outdoors iframe{border:none;width:100%;height:290px;border-radius:14px;max-width:320px;align-self:center}
+#airpair{display:grid;gap:14px}
+#airpair>div+div{border-top:1px solid #2d4156;padding-top:15px}
+#outdoors .wide{grid-column:span 2}
+#lookup{align-self:start}
+#brief{border-left:3px solid #64e7ec}
+#brief a{font-size:14px}
+#storm{border:1px solid #d78f36;background:#342414;padding:18px 22px;border-radius:17px;margin-bottom:16px}
+#storm h2{color:#ffd594}
+#stormSlot:empty{display:none}
+#stormSlot{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+#stormSlot section{min-width:0}
+#stormSlot #electric{display:flex;flex-direction:column;gap:14px}
+#stormSlot #electric strong{display:block;font-size:23px;color:#ffda9b}
+#stormSlot #electric small{display:block;margin:12px 0}
+#stormSlot #electric p{margin:10px 0}
+#stormSlot #electric a{font-size:14px}
+#stormSlot #radar{max-height:420px;object-fit:contain}
+@media(max-width:970px){#outdoors{grid-template-columns:repeat(2,minmax(0,1fr))}#outdoors .wide{grid-column:auto}#outdoors section:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:690px){#outdoors,#stormSlot{grid-template-columns:1fr}#outdoors section{padding:15px}#outdoors iframe{height:290px}}
+.level{margin:28px 18px 65px 0;height:9px;background:#33465a;border-radius:8px;position:relative}.level i{display:block;height:100%;background:linear-gradient(90deg,#2589bf,#65e7eb);border-radius:8px}.level span{position:absolute;transform:translateX(-50%);font-size:11px;text-align:center;top:-5px;white-space:nowrap;color:#b9ccdd}.level span:before{content:"";display:block;height:19px;width:2px;background:#ffbe75;margin:auto auto 6px}
+</style>
+
 </head><body><main>
 <header><h1>Echo<span>Weather</span></h1><div class="row"><span id="clock"></span><button id="refresh">↻ Refresh</button></div></header>
 <aside id="alerts" aria-live="polite">Checking local alerts…</aside>
-<section id="hero"><div id="land" aria-hidden="true"></div><div class="label">Erlanger, KY · 41018</div><div id="temperature">—</div><div id="condition">Getting conditions…</div><p id="feel"></p><small id="source">Cincinnati / Northern Kentucky International Airport · KCVG</small></section>
+<div id="storm" hidden><h2>Storm mode · Active NWS warning</h2><p id="stormReason"></p></div><div id="stormSlot"></div><section id="hero"><div id="land" aria-hidden="true"></div><div class="label">Erlanger, KY · 41018</div><div id="temperature">—</div><div id="condition">Getting conditions…</div><p id="feel"></p><small id="source">Cincinnati / Northern Kentucky International Airport · KCVG</small></section>
 <div class="stats" id="stats"></div>
+<section id="brief"><div class="row"><h2>Daily briefing</h2><a href="#outdoors">Outdoor conditions ↓</a></div><div id="summaryText">Loading the local outlook…</div></section>
 <section><div class="row"><h2>Hourly forecast</h2><small>24 hours · Precipitation chance</small></div><div id="hours" class="scroll">Loading forecast…</div></section>
-<div class="grid"><section><div class="row"><h2>Week ahead</h2><small>Select a day for details</small></div><div id="days"></div></section>
-<section><div class="row"><h2>Regional radar</h2><a href="https://radar.weather.gov/station/KILN">Interactive map ↗</a></div><img id="radar" alt="Wilmington, Ohio radar loop"><small id="radarNote">NWS Wilmington · KILN · See image for scan time</small></section></div>
+<div class="grid" id="weeklyGrid"><section><div class="row"><h2>Week ahead</h2><small>Select a day for details</small></div><div id="days"></div></section>
+<section id="radarBox"><div class="row"><h2>Regional radar</h2><a href="https://radar.weather.gov/station/KILN">Interactive map ↗</a></div><img id="radar" alt="Wilmington, Ohio radar loop"><small id="radarNote">NWS Wilmington · KILN · See image for scan time</small></section></div>
+<div id="outdoors">
+<section id="airpair"><div><h2>Air quality</h2><div id="airNow">Checking AirNow…</div><small><a href="https://www.airnow.gov/?city=Erlanger&amp;state=KY&amp;country=USA">AirNow ↗</a> · Cincinnati region · Preliminary</small></div>
+<div><h2>UV &amp; sun exposure</h2><div id="uvNow">Checking EPA…</div><small><a href="https://www.epa.gov/sunsafety/uv-index-scale-0">EPA protection guide ↗</a></small></div></section>
+<section><h2>Erlanger pollen</h2><iframe title="Erlanger, KY Pollen Levels Today" loading="lazy" referrerpolicy="no-referrer" src="https://www.mypollenpal.com/api/widget-embed?city=erlanger-ky&amp;theme=dark&amp;size=standard"></iframe><a href="https://www.mypollenpal.com" target="_blank" rel="noopener">Powered by MyPollenPal</a><a href="https://www.pollen.com/forecast/current/pollen/41018">Check Erlanger’s 41018 pollen forecast ↗</a></section>
+<section><h2>Snow accumulation</h2><div id="snowNow">Checking NWS…</div><a href="https://www.weather.gov/iln/winter">NWS winter weather ↗</a></section>
+<section id="electric"><h2>Lightning proximity</h2><div id="flashes" aria-live="polite">Scan the latest two minutes of GOES-East satellite data within 50 miles of Erlanger.</div><button id="lookup">Scan for lightning</button><small>Downloads several MB per scan. Flash centers can be miles from ground strikes. Gaps and delays are possible.</small><a href="https://www.weather.gov/safety/lightning">Hear thunder? Go indoors. NWS guidance ↗</a></section>
+<section class="wide"><h2>Ohio River at Cincinnati</h2><div id="waterNow">Checking river gauge…</div><a href="https://water.noaa.gov/gauges/CCNO1">NOAA hydrograph &amp; flood impacts ↗</a></section>
+</div>
+
 <section id="archive">
 <div class="row"><h2>Rainfall &amp; temperature</h2><div id="ranges" aria-label="Chart period"><button data-days="7">7 days</button><button data-days="30">30 days</button><button data-days="90">90 days</button></div></div>
 <p id="historyMsg">Getting daily records…</p>
@@ -88,6 +128,7 @@ landscape(list[0].isDaytime)
 el('hours').innerHTML=list.slice(0,24).map(p=>`<div class="hour"><small>${fmt(p.startTime,{hour:'numeric'})}</small>${icon(p)}<b>${p.temperature}°</b><small class="accent">${round(p.probabilityOfPrecipitation?.value,x=>x,'%')}</small></div>`).join('')
 }
 function weekly(data){
+summary(periods(data))
 const groups=new Map()
 for(const p of periods(data)){
 const k=date(p.startTime)
@@ -101,6 +142,7 @@ return `<details class="day"><summary><strong>${name}</strong>${icon(p)}<span>${
 }
 function alerts(data){
 const active=data.features.map(f=>f.properties).filter(p=>p.status==='Actual'&&p.messageType!=='Cancel'&&(!p.expires||Date.parse(p.expires)>Date.now()))
+stormMode(active)
 el('alerts').className=active.length?'warn':''
 el('alerts').innerHTML=active.length?active.map(p=>`<details ${/Warning$/i.test(p.event)?"open":""}><summary>${esc(p.headline||p.event)}</summary><p>${esc(p.description||'')}</p><p>${esc(p.instruction||'')}</p><a href="https://www.weather.gov/iln/">NWS Wilmington ↗</a></details>`).join(''):'<span class="accent">●</span> &nbsp;No active NWS alerts for Erlanger <small> · Checked '+time(Date.now())+'</small>'
 }
@@ -114,7 +156,8 @@ render(data)
 for(const d of el(id).querySelectorAll('details'))d.open=d.open||opened.includes(d.querySelector('summary').textContent)
 }catch{
 if(id==='condition')for(const k of ['temperature','stats','feel','source'])el(k).textContent=''
-if(id==='alerts')el(id).className='warn'
+if(id==='alerts'){el(id).className='warn';if(!el('storm').hidden){el('storm').querySelector('h2').textContent='Storm mode · Alert status unknown';el('stormReason').textContent='Check the National Weather Service.'}}
+if(id==='days')el('summaryText').textContent='Briefing unavailable.'
 el(id).innerHTML=message+' · <a href="https://forecast.weather.gov/MapClick.php?lat=39.0167&amp;lon=-84.6008">Check NWS ↗</a>'
 }
 }
@@ -249,6 +292,127 @@ async function extras(force){
  else showPhases()
  await Promise.all(tasks)
 }
+function summary(list){
+ const p=list[0],q=list[1]
+ el('summaryText').innerHTML='<p><b>'+esc(p.name)+'</b> · '+esc(p.detailedForecast)+'</p>'+(q?'<p><b>'+esc(q.name)+'</b> · '+esc(q.detailedForecast)+'</p>':'')
+}
+function stormMode(active){
+ const severe=active.filter(p=>/Warning$/i.test(p.event))
+ const on=severe.length>0
+ el('storm').hidden=!on
+ if(on){
+ el('storm').querySelector('h2').textContent='Storm mode · Active NWS warning'
+ el('stormReason').textContent=severe.map(p=>p.event+(p.ends||p.expires?' · '+(p.ends?'Ends ':'Bulletin expires ')+stamp(p.ends||p.expires):'')).join(' / ')
+ if(!el('stormSlot').children.length)el('stormSlot').append(el('radarBox'),el('electric'))
+ }else if(el('stormSlot').children.length){
+ el('weeklyGrid').append(el('radarBox'))
+ el('outdoors').insertBefore(el('electric'),el('waterNow').parentElement)
+ }
+}
+const shown=(headline,text,detail='')=>'<strong>'+esc(headline)+'</strong><p>'+esc(text)+'</p><small>'+esc(detail)+'</small>'
+const verified=x=>{if(!x)throw Error('Incomplete data')}
+function airView(data){
+ const rows=data.split('\n').map(x=>x.split('|')).filter(a=>a[7]==='Cincinnati'&&a[8]==='OH'&&a[5]==='O'&&/^\d+$/.test(a[12])&&a[2])
+ const latest=rows.sort((a,b)=>Number(b[12])-Number(a[12]))[0]
+ verified(latest)
+ const [m,d,y]=latest[1].split('/')
+ const t=Date.parse('20'+y+'-'+m+'-'+d+'T'+latest[2]+':00'+(latest[3]==='EDT'?'-04:00':'-05:00'))
+ verified(Math.abs(Date.now()-t)<6*3600000)
+ return shown('AQI '+latest[12]+' · '+latest[13],latest[11]+' · '+latest[1]+' '+latest[2]+' '+latest[3],latest[16]||'')
+}
+function uvView(data){
+ const row=data.find(r=>r.ZIP_CODE==='41018'&&localDay(Date.parse(r.DATE.replaceAll('/',' ')+' 12:00 UTC'))===localDay())
+ verified(row&&/^\d+$/.test(row.UV_INDEX))
+ const u=+row.UV_INDEX
+ return shown(u+' · '+(u<3?'Low':u<6?'Moderate':u<8?'High':u<11?'Very high':'Extreme'),u<3?'Low UV exposure forecast.':u<8?'Seek shade around midday and use sun protection.':'Limit midday exposure. Use shade, protective clothing and sunscreen.','Erlanger · Daily peak forecast · '+dayName(localDay()))
+}
+function waterView(data){
+ const {observed:o,forecast:f}=data.status,c=data.flood.categories
+ verified(o.primaryUnit==='ft'&&Number.isFinite(o.primary)&&o.primary>-100&&Math.abs(Date.now()-Date.parse(o.validTime))<21600000&&c.minor.stage>0)
+ const level=o.primary>=c.major.stage?'Major flooding':o.primary>=c.moderate.stage?'Moderate flooding':o.primary>=c.minor.stage?'Flood stage reached':o.primary>=c.action.stage?'Action stage reached':'Below action stage'
+ const scale=v=>Math.min(99,Math.max(1,100*v/(c.major.stage+5)))
+ const marks=[['Action',c.action.stage],['Flood',c.minor.stage],['Major',c.major.stage]]
+ const bar='<div class="level" aria-hidden="true"><i style="width:'+scale(o.primary)+'%"></i>'+marks.map(([n,v])=>'<span style="left:'+scale(v)+'%">'+n+'<br>'+v+' ft</span>').join('')+'</div>'
+ return shown(o.primary.toFixed(2)+' ft · '+level,'Action stage '+c.action.stage+' ft · Flood stage '+c.minor.stage+' ft','Observed '+stamp(o.validTime))+(f?.primaryUnit==='ft'&&Number.isFinite(f.primary)&&f.primary>-100&&Date.parse(f.validTime)>Date.now()?'<p>Forecast '+f.primary.toFixed(2)+' ft on '+stamp(f.validTime)+'</p>':'')+bar+'<small>This gauge tracks the Ohio River. Check local alerts for flash flooding.</small>'
+}
+function snowView(data){
+ const snow=data.properties.snowfallAmount
+ verified(snow.uom==='wmoUnit:mm'&&Date.now()-Date.parse(data.properties.updateTime)<86400000)
+ const blocks=snow.values.map(r=>{
+ const [start,duration]=r.validTime.split('/'),t=Date.parse(start)
+ const m=duration.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/)
+ verified(m)
+ return {start:t,end:t+((+m[1]||0)*24+(+m[2]||0)+(+m[3]||0)/60)*3600000,v:r.value}
+ }).filter(b=>b.end>Date.now()).slice(0,3)
+ verified(blocks.length&&blocks[0].start<Date.now()+3600000)
+ return '<small>NWS forecast periods · Eastern time</small>'+blocks.map(b=>'<p>'+date(b.start)+' · '+time(b.start)+' – '+time(b.end)+'</p><strong>'+(Number.isFinite(b.v)&&b.v>=0?(b.v>0&&b.v<2.54?'&lt;0.1':(b.v/25.4).toFixed(1))+' in':'—')+'</strong>').join('')+'<small>Each amount covers the entire period, including any hours already past.</small>'
+}
+const sources=[
+ ['airNow','https://files.airnowtech.org/airnow/today/reportingarea.dat',airView,30],
+ ['uvNow','https://data.epa.gov/efservice/getEnvirofactsUVDAILY/ZIP/41018/JSON',uvView,60],
+ ['waterNow','https://api.water.noaa.gov/nwps/v1/gauges/CCNO1',waterView,15],
+ ['snowNow','https://api.weather.gov/gridpoints/ILN/33,34',snowView,15]]
+const last={}
+async function outdoor(force){
+ await Promise.all(sources.map(async ([id,url,render,minutes])=>{
+ if(!force&&last[id]?.day===localDay()&&Date.now()-last[id].t<minutes*60000)return
+ try{
+ const r=await fetch(url,{signal:AbortSignal.timeout(12000)})
+ verified(r.ok)
+ el(id).innerHTML=render(await (id==='airNow'?r.text():r.json()))
+ last[id]={day:localDay(),t:Date.now()}
+ }catch{delete last[id];el(id).innerHTML='<p>Current data unavailable. Check the source below.</p>'}
+ }))
+}
+const bucket='https://noaa-goes19.s3.amazonaws.com/'
+async function filesFor(hour){
+ const year=hour.getUTCFullYear(),day=String(1+Math.floor((+hour-Date.UTC(year,0,1))/86400000)).padStart(3,'0')
+ const prefix='GLM-L2-LCFA/'+year+'/'+day+'/'+String(hour.getUTCHours()).padStart(2,'0')+'/'
+ const r=await fetch(bucket+'?list-type=2&prefix='+prefix,{signal:AbortSignal.timeout(12000),cache:'no-store'})
+ verified(r.ok)
+ const keys=new DOMParser().parseFromString(await r.text(),'application/xml').getElementsByTagName('Key')
+ return Array.from(keys,k=>k.textContent).filter(k=>k.startsWith(prefix+'OR_GLM-L2-LCFA_G19_')&&k.endsWith('.nc')).map(k=>{
+ const m=k.match(/_s(\d{4})(\d{3})(\d\d)(\d\d)(\d\d)\d_/)
+ return {k,t:Date.UTC(+m[1],0,+m[2],+m[3],+m[4],+m[5])}
+ })
+}
+function distance(lat,lon){
+ const rad=Math.PI/180,a=Math.sin((lat-39.0167)*rad/2)**2+Math.cos(39.0167*rad)*Math.cos(lat*rad)*Math.sin((lon+84.6008)*rad/2)**2
+ return 7918*Math.asin(Math.sqrt(a))
+}
+async function flashesFor({k}){
+ const r=await fetch(bucket+k,{signal:AbortSignal.timeout(18000)})
+ verified(r.ok)
+ const f=new hdf5.File(await r.arrayBuffer()),lat=f.get('flash_lat').value,lon=f.get('flash_lon').value,quality=f.get('flash_quality_flag').value
+ verified(lat.length===lon.length&&lat.length===quality.length)
+ return lat.map((x,i)=>quality[i]===0?distance(x,lon[i]):Infinity).filter(d=>d<=50)
+}
+async function scan(){
+ const btn=el('lookup'),out=el('flashes')
+ btn.disabled=true;out.textContent='Reading NOAA satellite files…'
+ try{
+ if(typeof hdf5==='undefined')await new Promise((resolve,reject)=>{
+ const s=document.createElement('script')
+ s.crossOrigin='anonymous';s.integrity='sha384-rmChdA/mtd7Ut/v/sSqxso8iid3PwSEltHVw9WSur22I8pEPfQb6tBrkvmy6tijm'
+ s.src='https://cdn.jsdelivr.net/npm/jsfive@0.4.0/dist/browser/hdf5.js'
+ s.onload=resolve;s.onerror=reject;document.head.append(s)
+ })
+ let files=await filesFor(new Date())
+ if(files.length<6)files=(await filesFor(new Date(Date.now()-3600000))).concat(files)
+ files=files.slice(-6)
+ verified(files.length===6&&files.every((f,i)=>f.t===files[0].t+i*20000))
+ const end=files[5].t+20000
+ verified(Math.abs(Date.now()-end)<300000)
+ const near=(await Promise.all(files.map(flashesFor))).flat()
+ const sec=t=>fmt(t,{hour:'numeric',minute:'2-digit',second:'2-digit'})
+ out.innerHTML=shown(near.length?'Nearest flash ≈ '+Math.max(0.1,Math.min(...near)).toFixed(1)+' mi':'No flashes detected',near.length+' within 50 miles · GOES-East',sec(files[0].t)+' – '+sec(end)+' ET · Snapshot only')
+ setTimeout(()=>{if(out.dataset.at===String(end))out.textContent='Snapshot expired. Scan again for recent flashes.'},Math.max(0,end+300000-Date.now()))
+ out.dataset.at=end
+ }catch{out.textContent='Recent satellite coverage unavailable. Lightning proximity is unknown.'}
+ finally{btn.disabled=false;btn.textContent='Scan again'}
+}
+el('lookup').onclick=scan
+
 let checking=false
 async function checkAlerts(){
  if(checking)return
@@ -266,7 +430,7 @@ radar.onerror=()=>{radar.hidden=true;radar.style.display='none';el('radarNote').
 radar.onload=()=>{radar.hidden=false;radar.style.display='block';el('radarNote').textContent='NWS Wilmington · KILN · See image for scan time'}
 radar.src='https://radar.weather.gov/ridge/standard/KILN_loop.gif?t='+Math.floor(Date.now()/300000)
 const grid='gridpoints/ILN/33,34/forecast'
-await Promise.all([extras(force),feed('stations/KCVG/observations/latest',d=>current(d.properties),'condition','Observation unavailable'),feed(grid,h=>weekly(h),'days','Forecast unavailable'),feed(grid+'/hourly',hourly,'hours','Hourly forecast unavailable'),checkAlerts()])
+await Promise.all([outdoor(force),extras(force),feed('stations/KCVG/observations/latest',d=>current(d.properties),'condition','Observation unavailable'),feed(grid,h=>weekly(h),'days','Forecast unavailable'),feed(grid+'/hourly',hourly,'hours','Hourly forecast unavailable'),checkAlerts()])
 el('refresh').disabled=false
 el('refresh').textContent='↻ Refresh'
 }
