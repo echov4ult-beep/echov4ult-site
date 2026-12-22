@@ -1,7 +1,7 @@
 # echov4ult
 
 > Chris Retherford's personal project universe: AI crews, creator tools, games,
-> practical kits, and build-in-public notes. EchoVault, LLC publishes finished
+> practical kits, and build-in-public notes. EchoVault publishes finished
 > tools and honest receipts from the work at echov4ult.com.
 
 Flagship product: Full Party — The AI Game Studio Kit. 10 specialist agents
