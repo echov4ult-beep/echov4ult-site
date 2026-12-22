@@ -211,7 +211,7 @@
     var r = await fetch("/api/ugc/csrf", { credentials: "same-origin" });
     if (!r.ok)
       throw new Error(
-        "Secure project intake is not configured. Contact EchoVault for a new link.",
+        "Secure project intake is not configured. Contact EchoV4ult for a new link.",
       );
     csrf = (await r.json()).token;
   }

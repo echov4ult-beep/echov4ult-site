@@ -1,6 +1,6 @@
 # echov4ult.com
 
-Product site for echovault (EchoVault) — AI game studio kits.
+Product site for EchoV4ult — AI game studio kits.
 Static site on GitHub Pages, custom domain via CNAME.
 
 - `/` home · `/ugc/` UGC portfolio · `/ugc/inquiry/` UGC inquiry · `/full-party/` product page · `/guides/` pillar guides · `/blog/` posts

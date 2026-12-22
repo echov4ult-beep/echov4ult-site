@@ -216,7 +216,7 @@ export function validateBrief(value, final = false) {
       "Describe the requested raw footage and its use.";
   if (data.productType === "software" && !text(data.softwareAccess, 1000))
     errors.softwareAccess =
-      "Explain how EchoVault can access the software or demo.";
+      "Explain how EchoV4ult can access the software or demo.";
   for (const url of cleanList(data.assetLinks))
     if (!validHttpUrl(url))
       errors.assetLinks =
